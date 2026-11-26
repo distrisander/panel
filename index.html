@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -791,9 +791,11 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.16',SERVIDOR_MIN='2026.11.14';
+var VERSION_PANEL='2026.11.17',SERVIDOR_MIN='2026.11.14';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.17',f:'26 de noviembre de 2026',t:'Aviso de actualización',items:[
+  ['arreglo','El aviso «Actualización disponible» de la píldora ya funciona de verdad: la política de seguridad de la página le bloqueaba la consulta de la versión nueva.']]},
  {v:'2026.11.16',f:'26 de noviembre de 2026',t:'El panel tiene su propia dirección',items:[
   ['mejora','El panel ahora vive en distrisander.github.io/panel/ (ya no dentro de /catalogo/). Los enlaces de los vendedores no cambian: siguen en /catalogo/.'],
   ['mejora','La dirección vieja (…/catalogo/panel.html) lleva sola a la nueva.']]},
