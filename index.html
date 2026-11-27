@@ -593,7 +593,8 @@ input[type=file]::file-selector-button{border:0;border-radius:99px;background:li
 'use strict';
 var API='https://script.google.com/macros/s/AKfycbwo0_mg4rXAew1Sb1abzeFUD99gw8X65bDqizjIxaVYty60FjzlbSHhQMpOHHJXr2XW0w/exec';
 var BASE_CAT='https://distrisander.github.io/catalogo/?k=';   // el catálogo vive en otra dirección (/catalogo/); el panel, en /panel/
-var LISTAS={1:'Bucaramanga y área',2:'Sábana de Torres y pueblos',3:'Pamplona, Cúcuta y área',4:'Arauca, Tibú y zona roja',5:'Detal'};
+var LISTAS={1:'Precio Distribuidor',2:'Lista 1',3:'Lista 2',4:'Lista 3',5:'Precio Detal'},ORDEN_LISTAS=['1','5','2','3','4'];
+function nl(l){var z=(typeof ZONAS!=='undefined'&&ZONAS)?ZONAS[l]:null;return (z&&z.nombre)||LISTAS[l]||('Lista '+l)}
 var ROLES={administrador:'Administrador',gerente:'Gerente',vendedor:'Vendedor'};
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -816,9 +817,13 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.21',SERVIDOR_MIN='2026.11.17';
+var VERSION_PANEL='2026.11.22',SERVIDOR_MIN='2026.11.18';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.22',f:'27 de noviembre de 2026',t:'Precio Distribuidor, Precio Detal y listas a tu medida',items:[
+  ['cambio','La lista 1 ahora se llama «Precio Distribuidor» (el «Venta» de Factusol) y la lista 5 «Precio Detal». Las otras tres pasan a ser «Lista 1», «Lista 2» y «Lista 3», para la zonificación.'],
+  ['nuevo','Puedes agregar y quitar listas de precios (en Precios y en Ajustes → Editar listas). Cada una se arma por listado, desde el Precio Distribuidor (+ % o + $), por margen o personalizada, y se asigna a los vendedores en Enlaces.'],
+  ['nuevo','El Precio Detal se puede calcular con un margen sobre el costo, desde el Distribuidor, o personalizado.']]},
  {v:'2026.11.21',f:'27 de noviembre de 2026',t:'Listas desde el precio de venta',items:[
   ['nuevo','En Precios, cada lista (2 a 5) puede salir de la lista 1 (el precio de venta estándar de Factusol): sumándole un porcentaje o un valor en pesos, con redondeo. Si cambia la lista 1, las demás se recalculan solas y los precios que fijes a mano no se tocan.']]},
  {v:'2026.11.20',f:'27 de noviembre de 2026',t:'Revisión de datos',items:[
@@ -995,7 +1000,7 @@ function vistaPedidos(){
     var uds=p.unidades||p.lineas.reduce(function(t,l){return t+(l.unidades||l.cantidad||0)},0);
     return '<div class="card pedido ped st-'+esc(p.estado)+(S.selMode&&S.sel[p.id]?' sel':'')+'" data-id="'+esc(p.id)+'"'+(S.selMode?' aria-pressed="'+(!!S.sel[p.id])+'"':'')+'>'+(S.selMode?'<span class="chk'+(S.sel[p.id]?' on':'')+'" aria-hidden="true"></span>':'')+'<div class="av2" aria-hidden="true">'+esc(iniciales(p.negocio))+'</div>'
       +'<div class="t"><b>'+esc(p.negocio)+'<span class="id">'+esc(p.id)+'</span></b>'
-      +'<div class="meta"><span>'+iconoSvg('i-user')+esc(nombreVend(p.vendedor))+'</span><span>'+iconoSvg('i-card')+esc(p.forma_pago)+'</span><span>Lista '+esc(p.lista)+'</span></div>'
+      +'<div class="meta"><span>'+iconoSvg('i-user')+esc(nombreVend(p.vendedor))+'</span><span>'+iconoSvg('i-card')+esc(p.forma_pago)+'</span><span>'+esc(nl(p.lista))+'</span></div>'
       +'<div class="meta"><span>'+cuando(p.fecha)+'</span><span>'+iconoSvg('i-box')+p.lineas.length+(p.lineas.length===1?' producto':' productos')+' · '+uds+' unid.</span></div></div>'
       +'<div class="d"><div class="big">'+cop(p.total)+'</div><span class="pill p-'+esc(p.estado)+'">'+esc(p.estado.replace('_',' ').toLowerCase())+'</span></div></div>'}).join('')
     :(S.filtro==='POR_APROBAR'?vacio('i-check','Todo al día','No hay pedidos esperando tu aprobación.'):vacio('i-pedidos','Sin pedidos aquí','No hay pedidos en esta lista.'));
@@ -1171,7 +1176,7 @@ function imprimirPedido(id){
   $('#impresion').innerHTML='<div class="im-cab"><div class="im-marca"><img class="im-logo" src="img/marca/logo-negro.svg" alt="Distrisander Cosméticos"><small>Hoja de alistamiento · Bodega</small></div><div class="im-num"><small>Pedido</small><b>'+esc(p.id)+'</b><small>'+(f?f.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):esc(p.fecha))+'</small></div></div>'
     +'<div class="im-grid"><div><small>Cliente</small><b>'+esc(p.negocio)+'</b><div>'+(p.cliente?esc(p.cliente)+' · ':'')+'Recibe: '+esc(p.recibe)+' · '+esc(p.cedula_nit)+'</div></div>'
     +'<div><small>Entrega</small><b>'+esc(p.direccion)+'</b><div>'+esc(p.ciudad_barrio)+' · Tel. '+esc(p.telefono)+'</div></div>'
-    +'<div><small>Asesor</small><b>'+esc(nombreVend(p.vendedor))+'</b><div>Lista '+esc(p.lista)+'</div></div>'
+    +'<div><small>Asesor</small><b>'+esc(nombreVend(p.vendedor))+'</b><div>'+esc(nl(p.lista))+'</div></div>'
     +'<div><small>Estado</small><b>'+esc(p.estado.replace('_',' ').toLowerCase())+'</b><div>Pago: '+esc(p.forma_pago)+'</div></div></div>'
     +'<table class="im-t"><thead><tr><th class="c">✓</th><th>Código</th><th>Producto</th><th class="r">Cant.</th><th class="r">Unid.</th></tr></thead><tbody>'+filas+'</tbody><tfoot><tr><td colspan="3">'+p.lineas.length+(p.lineas.length===1?' producto':' productos')+'</td><td class="r">'+tc+'</td><td class="r">'+tu+'</td></tr></tfoot></table>'
     +(p.observaciones?'<div class="im-obs"><small>Observaciones</small>'+esc(p.observaciones)+'</div>':'')
@@ -1241,7 +1246,7 @@ function vistaEnlaces(){
     Object.keys(por).forEach(function(v){
       var act=por[v].filter(function(e){return e.activo}).length;
       h+='<div class="card"><div class="cab"><div class="av2" aria-hidden="true">'+esc(iniciales(por[v][0].nombre))+'</div><div><b>'+esc(por[v][0].nombre)+'</b><div class="mut">'+por[v].length+(por[v].length===1?' enlace':' enlaces')+' · '+act+(act===1?' activo':' activos')+'</div></div></div>'+por[v].map(function(e){
-        return '<div class="enl'+(e.activo?'':' off')+'"><div class="row"><span class="g"><b>Lista '+esc(e.lista)+'</b> <span class="mut">· '+esc(LISTAS[e.lista]||'')+'</span></span><span class="pill '+(e.activo?'o':'m')+'">'+(e.activo?'activo':'desactivado')+'</span></div>'
+        return '<div class="enl'+(e.activo?'':' off')+'"><div class="row"><span class="g"><b>'+esc(nl(e.lista))+'</b></span><span class="pill '+(e.activo?'o':'m')+'">'+(e.activo?'activo':'desactivado')+'</span></div>'
           +'<div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
           +'<button class="btn mini" type="button" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><a class="btn s mini" target="_blank" rel="noopener" href="'+esc(urlEnlace(e.clave))+'">'+iconoSvg('i-ext')+'Abrir</a>'
           +'<button class="btn s mini" type="button" data-a="tog" data-v="'+esc(e.vendedor)+'" data-l="'+esc(e.lista)+'" data-on="'+(e.activo?1:0)+'">'+iconoSvg('i-power')+(e.activo?'Desactivar':'Activar')+'</button>'
@@ -1262,7 +1267,7 @@ function accionEnlace(d){api('cambiarEnlace',d,nuevaLlave()).then(function(r){to
 function preguntar(txt,fn){modal('<h2>Confirmar</h2><p>'+esc(txt)+'</p><div class="row"><button class="btn bad" id="si">Sí, continuar</button><button class="btn s" id="no">Cancelar</button></div>');$('#no').onclick=cerrar;$('#si').onclick=function(){cerrar();fn()}}
 function nuevoEnlace(){
   var vs=S.vendedores.filter(function(v){return v.activo}).map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.nombre)+'</option>'}).join('')+'<option value="detal">Detal (público)</option>';
-  modal('<h2>Nuevo enlace</h2><form class="fld" id="fNE"><label>Vendedor<select id="neV">'+vs+'</select></label><label>Lista de precios<select id="neL">'+[1,2,3,4,5].map(function(i){return '<option value="'+i+'">'+i+' · '+esc(LISTAS[i])+'</option>'}).join('')+'</select></label>'
+  modal('<h2>Nuevo enlace</h2><form class="fld" id="fNE"><label>Vendedor<select id="neV">'+vs+'</select></label><label>Lista de precios<select id="neL">'+ORDEN_LISTAS.map(function(i){return '<option value="'+i+'">'+esc(nl(i))+'</option>'}).join('')+'</select></label>'
     +'<div class="row"><button class="btn" type="submit">Crear enlace</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#no').onclick=cerrar;
   $('#fNE').onsubmit=function(e){e.preventDefault();api('cambiarEnlace',{vendedor:$('#neV').value,lista:$('#neL').value,crear:true},nuevaLlave()).then(function(r){toast((r&&r.message)||'No se pudo');if(r&&r.ok){cerrar();vistaEnlaces()}})};
@@ -1312,7 +1317,7 @@ function textoPerfil(v,enl){
   if(!enl.length)t+='Todavía no tienes enlaces activos. Te avisamos cuando estén listos.\n';
   enl.forEach(function(e){
     var z=ZONAS[e.lista]||{nombre:LISTAS[e.lista],ciudades:[],pueblos:[]};
-    t+='\n• *'+z.nombre+'* (lista '+e.lista+')\n';
+    t+='\n• *'+z.nombre+'*\n';
     if(e.lista==='5'||Number(e.lista)===5)t+='  Cubre: todas las ciudades (Detal)\n';
     else{
       if((z.ciudades||[]).length)t+='  Ciudades: '+z.ciudades.join(', ')+'\n';
@@ -1408,9 +1413,34 @@ function csvRegistro(){
   a.href=URL.createObjectURL(blob);a.download='registro-'+r.tipo+'-'+fTxt(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 
+/* ——— Agregar y quitar listas de precios ——— */
+function nuevaLista(listo){
+  var sig='Lista '+(ORDEN_LISTAS.filter(function(i){return i!=='1'&&i!=='5'}).length+1);
+  modal('<h2>Agregar lista de precios</h2><p class="mut">Se suma a las que ya tienes. Después define cómo se calculan sus precios (Cambiar forma) y asígnala a los vendedores en Enlaces.</p><form class="fld" id="fNL" novalidate><label>Nombre de la lista<input id="nlN" maxlength="40" value="'+esc(sig)+'" autocomplete="off"></label><div id="nlE" role="alert"></div><div class="row"><button class="btn" type="submit">Agregar</button><button class="btn s" type="button" id="nlNo">Cancelar</button></div></form>');
+  $('#nlNo').onclick=cerrar;
+  $('#fNL').onsubmit=function(e){
+    e.preventDefault();var b=this.querySelector('[type=submit]');b.disabled=true;
+    api('crearLista',{nombre:$('#nlN').value},nuevaLlave()).then(function(r){
+      if(!r||!r.ok){b.disabled=false;$('#nlE').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo crear')+'</div>';if(r&&r.campo)marcar($('#nlN'));return}
+      aplicarZonas(r.zonas,r.orden);cerrar();toast(r.message);SON.ok();if(listo)listo(r);
+    }).catch(function(){b.disabled=false;$('#nlE').innerHTML='<div class="err">No pudimos conectar.</div>'});
+  };
+}
+function quitarLista(id,listo){
+  modal('<h2>Quitar «'+esc(nl(id))+'»</h2><p class="mut">La lista deja de usarse. Sus precios quedan guardados en la hoja, sin usarse. Si algún vendedor tiene un enlace con esta lista, primero pásalo a otra.</p><div id="qlE" role="alert"></div><div class="row"><button class="btn ok" id="qlSi" type="button">Sí, quitarla</button><button class="btn s" id="qlNo" type="button">Cancelar</button></div>');
+  $('#qlNo').onclick=cerrar;
+  $('#qlSi').onclick=function(){
+    var b=this;b.disabled=true;
+    api('eliminarLista',{id:id},nuevaLlave()).then(function(r){
+      if(!r||!r.ok){b.disabled=false;$('#qlE').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo quitar')+'</div>';SON.error();return}
+      aplicarZonas(r.zonas,r.orden);cerrar();toast(r.message);if(listo)listo(r);
+    }).catch(function(){b.disabled=false;$('#qlE').innerHTML='<div class="err">No pudimos conectar.</div>'});
+  };
+}
+
 /* ——— Precios por lista: listado, margen o personalizado ——— */
 var PRC={modos:{},fijados:{},productos:0,conCosto:0,sinCosto:0};
-function textoModo(m){if(m.modo==='derivada')return 'Desde la lista 1 · '+(m.op==='suma'?(m.valor<0?'- ':'+ ')+'$'+Math.abs(m.valor).toLocaleString('es-CO'):(m.valor>0?'+ ':'- ')+Math.abs(m.valor)+' %')+' · redondeo a '+m.redondeo;return m.modo==='margen'?'Por margen · '+m.margen+' % sobre '+(m.base==='venta'?'el precio de venta':'el costo')+' · redondeo a '+m.redondeo:'Por listado'}
+function textoModo(m){if(m.modo==='derivada')return 'Desde el Precio Distribuidor · '+(m.op==='suma'?(m.valor<0?'- ':'+ ')+'$'+Math.abs(m.valor).toLocaleString('es-CO'):(m.valor>0?'+ ':'- ')+Math.abs(m.valor)+' %')+' · redondeo a '+m.redondeo;return m.modo==='margen'?'Por margen · '+m.margen+' % sobre '+(m.base==='venta'?'el precio de venta':'el costo')+' · redondeo a '+m.redondeo:'Por listado'}
 function vistaPrecios(){
   $('#app').innerHTML='<h2>Precios por lista</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
   Promise.all([api('leerPrecios',{}),cargarZonas()]).then(function(a){
@@ -1423,20 +1453,23 @@ function pintarPrecios(){
     +(PRC.precioUnico?'<div class="warn" id="avPU"><b>Precio único encendido:</b> hoy todos (vendedores y Detal) ven los precios de la <b>lista '+PRC.listaUnica+'</b>. Las otras listas se pueden editar y quedan guardadas, pero no se usan hasta apagar el precio único en Ajustes.</div>':'')
     +'<p class="sub">Cada lista se maneja de la forma que prefieras. Puedes combinarlas: unas por listado y otras por margen.</p>'
     +'<div class="formas"><div class="forma"><b>1 · Listado</b><span>Los precios los trae Juan Carlos (Excel) o se escriben uno por uno.</span></div>'
-    +'<div class="forma"><b>2 · Desde la lista 1</b><span>La lista 1 es el precio de venta estándar; las otras salen de ella con un % o un valor en pesos.</span></div>'
+    +'<div class="forma"><b>2 · Desde el Precio Distribuidor</b><span>El Precio Distribuidor es el «Venta» de Factusol; las otras listas salen de él con un % o un valor en pesos.</span></div>'
     +'<div class="forma"><b>3 · Por margen</b><span>Cargas el costo de cada producto y el precio se calcula solo con tu margen.</span></div>'
     +'<div class="forma"><b>4 · Personalizado</b><span>Cambias uno o varios precios de una lista sin tocar el resto.</span></div></div>';
-  [1,2,3,4,5].forEach(function(l){
-    var m=PRC.modos[l]||{modo:'listado'},z=ZONAS[l]||{nombre:LISTAS[l]},fj=PRC.fijados[l]||0;
-    h+='<div class="card"><div class="row"><span class="g"><b>Lista '+l+' · '+esc(z.nombre)+'</b><div class="mut">'+esc(textoModo(m))+(fj?' · '+fj+(fj===1?' precio personalizado':' precios personalizados'):'')+'</div></span><span class="pill '+(m.modo==='margen'||m.modo==='derivada'?'o':'n')+'">'+(m.modo==='margen'?'margen':m.modo==='derivada'?'desde lista 1':'listado')+'</span></div>'
-      +'<div class="acc" style="margin-top:10px"><button class="btn mini" type="button" data-a="forma" data-l="'+l+'">Cambiar forma</button><button class="btn s mini" type="button" data-a="pers" data-l="'+l+'">Precios personalizados</button><button class="btn s mini" type="button" data-a="pct" data-l="'+l+'">Subir o bajar %</button></div></div>';
+  ORDEN_LISTAS.forEach(function(l){
+    var m=PRC.modos[l]||{modo:'listado'},z={nombre:nl(l)},fj=PRC.fijados[l]||0;
+    h+='<div class="card"><div class="row"><span class="g"><b>'+esc(z.nombre)+'</b><div class="mut">'+esc(textoModo(m))+(fj?' · '+fj+(fj===1?' precio personalizado':' precios personalizados'):'')+'</div></span><span class="pill '+(m.modo==='margen'||m.modo==='derivada'?'o':'n')+'">'+(m.modo==='margen'?'margen':m.modo==='derivada'?'desde distribuidor':'listado')+'</span></div>'
+      +'<div class="acc" style="margin-top:10px"><button class="btn mini" type="button" data-a="forma" data-l="'+l+'">Cambiar forma</button><button class="btn s mini" type="button" data-a="pers" data-l="'+l+'">Precios personalizados</button><button class="btn s mini" type="button" data-a="pct" data-l="'+l+'">Subir o bajar %</button>'+(l==='1'||l==='5'?'':'<button class="btn s mini" type="button" data-a="quitar" data-l="'+l+'">Quitar lista</button>')+'</div></div>';
   });
+  h+='<div class="card"><b>Listas de precios</b><div class="mut">Además del Precio Distribuidor y el Precio Detal puedes tener las listas que necesites (Lista 1, Lista 2…) para ajustar los precios por zona. Cada una se arma con las formas de arriba y se asigna a los vendedores en Enlaces.</div><div class="acc" style="margin-top:10px"><button class="btn mini" type="button" id="nuevaListaBtn">'+iconoSvg('i-plus')+'Agregar lista</button></div></div>';
   h+='<div class="card"><b>Costos de los productos</b><div class="mut">'+PRC.conCosto+' de '+PRC.productos+' productos activos tienen costo'+(PRC.sinCosto?' ('+PRC.sinCosto+' sin costo: no se calculan por margen).':'.')+'</div>'
     +'<div class="acc" style="margin-top:10px"><button class="btn s mini" type="button" id="costosBtn">Cargar costos desde Excel</button></div><p class="mut" style="margin:8px 0 0">También puedes poner el costo de un producto en Productos → Editar.</p></div>';
   $('#app').innerHTML=h;
   $('#app').onclick=function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.id==='costosBtn')return importarCostos();
+    if(b.id==='nuevaListaBtn')return nuevaLista(function(){vistaPrecios()});
+    if(b.dataset.a==='quitar')return quitarLista(b.dataset.l,function(){vistaPrecios()});
     var l=Number(b.dataset.l);
     if(b.dataset.a==='forma')return formaPrecios(l);
     if(b.dataset.a==='pers')return editorPrecios(l);
@@ -1444,8 +1477,8 @@ function pintarPrecios(){
   };
 }
 function formaPrecios(l){
-  var z=ZONAS[l]||{nombre:LISTAS[l]},m=PRC.modos[l]||{modo:'listado',base:'costo',margen:0,redondeo:100},F={modo:m.modo,base:m.base||'costo',margen:m.margen||'',redondeo:m.redondeo||100,op:m.op||'pct',valor:m.valor||''};
-  modal('<div class="row"><h2 class="g" style="margin:0">Forma de precios</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div><p class="mut">Lista '+l+' · <b>'+esc(z.nombre)+'</b>. Elige cómo se arman sus precios.</p>'
+  var z={nombre:nl(l)},m=PRC.modos[l]||{modo:'listado',base:'costo',margen:0,redondeo:100},F={modo:m.modo,base:m.base||'costo',margen:m.margen||'',redondeo:m.redondeo||100,op:m.op||'pct',valor:m.valor||''};
+  modal('<div class="row"><h2 class="g" style="margin:0">Forma de precios</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div><p class="mut"><b>'+esc(z.nombre)+'</b>. Elige cómo se arman sus precios.</p>'
     +'<div id="fOpts"></div><div id="fRes" aria-live="polite"></div><div class="acciones"><button class="btn" id="fVer" type="button">Ver cómo quedaría</button><button class="btn ok" id="fAp" type="button" hidden>Aplicar</button><button class="btn s" id="fNo" type="button">Cancelar</button></div>');
   $('#fNo').onclick=cerrar;
   var reset=function(){$('#fAp').hidden=true;$('#fRes').innerHTML=''};
@@ -1453,15 +1486,15 @@ function formaPrecios(l){
     var mg=F.modo==='margen',dv=F.modo==='derivada',RD=function(){return [[1,'Sin redondeo'],[10,'10 pesos'],[50,'50 pesos'],[100,'100 pesos'],[500,'500 pesos'],[1000,'1.000 pesos']].map(function(x){return '<option value="'+x[0]+'"'+(F.redondeo===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')};
     $('#fOpts').innerHTML='<div class="opt" role="radio" tabindex="0" aria-checked="'+(F.modo==='listado')+'" data-m="listado"><b>1 · Listado de Juan Carlos</b><span class="mut">Los precios los trae Juan Carlos o los escribes tú. No se calcula nada.</span>'
         +(F.modo==='listado'?'<div class="mut" style="margin-top:6px">Para cargar un listado nuevo: Productos → «Importar Excel».</div>':'')+'</div>'
-      +(l>1?'<div class="opt" role="radio" tabindex="0" aria-checked="'+dv+'" data-m="derivada"><b>2 · Desde la lista 1 (precio de venta)</b><span class="mut">Precio = lista 1 + un porcentaje o un valor en pesos. Se recalcula solo cuando cambia la lista 1.</span>'
+      +(l!==1?'<div class="opt" role="radio" tabindex="0" aria-checked="'+dv+'" data-m="derivada"><b>2 · Desde el Precio Distribuidor</b><span class="mut">Precio = Precio Distribuidor + un porcentaje o un valor en pesos. Se recalcula solo cuando cambia el Distribuidor.</span>'
         +(dv?'<div class="campos"><div class="two"><label>Sumar<select id="fOp"><option value="pct"'+(F.op==='pct'?' selected':'')+'>un porcentaje (%)</option><option value="suma"'+(F.op==='suma'?' selected':'')+'>un valor en pesos ($)</option></select></label><label>'+(F.op==='suma'?'Valor en pesos':'Porcentaje %')+'<input id="fVl" inputmode="decimal" value="'+esc(F.valor)+'" placeholder="'+(F.op==='suma'?'Ej. 1000':'Ej. 5')+'" autocomplete="off"></label></div>'
           +'<label style="margin-top:8px;display:grid;gap:4px">Redondear a<select id="fRd">'+RD()+'</select></label>'
           +'<div class="mut" style="margin-top:6px">Se puede usar un número negativo para bajar (ej. -3 %). Los precios que fijes a mano no se tocan.</div></div>':'')+'</div>':'')
-      +'<div class="opt" role="radio" tabindex="0" aria-checked="'+mg+'" data-m="margen"><b>'+(l>1?'3':'2')+' · Por margen sobre el costo</b><span class="mut">Precio = costo + tu margen. Se recalcula solo cuando cambia un costo.</span>'
+      +'<div class="opt" role="radio" tabindex="0" aria-checked="'+mg+'" data-m="margen"><b>'+(l!==1?'3':'2')+' · Por margen sobre el costo</b><span class="mut">Precio = costo + tu margen. Se recalcula solo cuando cambia un costo.</span>'
         +(mg?'<div class="campos"><div class="two"><label>Margen %<input id="fMg" inputmode="decimal" value="'+esc(F.margen)+'" placeholder="Ej. 30" autocomplete="off"></label><label>Redondear a<select id="fRd">'+[[1,'Sin redondeo'],[10,'10 pesos'],[50,'50 pesos'],[100,'100 pesos'],[500,'500 pesos'],[1000,'1.000 pesos']].map(function(x){return '<option value="'+x[0]+'"'+(F.redondeo===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>'
           +'<label style="margin-top:8px;display:grid;gap:4px">El margen es sobre<select id="fBs"><option value="costo"'+(F.base==='costo'?' selected':'')+'>el costo (costo × 1,30 para 30 %)</option><option value="venta"'+(F.base==='venta'?' selected':'')+'>el precio de venta (costo ÷ 0,70 para 30 %)</option></select></label>'
           +'<div class="mut" style="margin-top:6px">'+PRC.conCosto+' de '+PRC.productos+' productos tienen costo. Los que no, se quedan como están.</div></div>':'')+'</div>'
-      +'<div class="opt" role="button" tabindex="0" aria-checked="false" data-m="pers"><b>'+(l>1?'4':'3')+' · Personalizado</b><span class="mut">Cambia uno o varios precios sin tocar el resto. Abre el editor.</span></div>';
+      +'<div class="opt" role="button" tabindex="0" aria-checked="false" data-m="pers"><b>'+(l!==1?'4':'3')+' · Personalizado</b><span class="mut">Cambia uno o varios precios sin tocar el resto. Abre el editor.</span></div>';
     $('#fVer').textContent=(mg||dv)?'Ver cómo quedaría':'Guardar esta forma';$('#fVer').className='btn'+((mg||dv)?'':' ok');
   };
   pintar();
@@ -1480,8 +1513,8 @@ function formaPrecios(l){
     api('guardarFormaPrecios',datos('validar')).then(function(r){
       b.disabled=false;
       if(!r||!r.ok){$('#fRes').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo calcular')+'</div>';return}
-      var ej=r.ejemplos.map(function(x){return '<tr><td>'+esc(titulo(x.nombre))+'<div class="mut">'+esc(x.codigo)+' · '+(x.base!=null?'lista 1 '+cop(x.base):'costo '+cop(x.costo))+'</div></td><td class="r">'+cop(x.antes)+'</td><td class="r"><b>'+cop(x.despues)+'</b></td></tr>'}).join('');
-      $('#fRes').innerHTML='<div class="card"><b>'+r.cambian+(r.cambian===1?' precio cambia':' precios cambian')+'</b>'+(r.sinCosto?'<div class="mut">'+r.sinCosto+' productos sin costo se quedan como están.</div>':'')+(r.sinBase?'<div class="mut">'+r.sinBase+' productos sin precio en la lista 1 se quedan como están.</div>':'')+(r.fijados?'<div class="mut">'+r.fijados+' precios personalizados no se tocan.</div>':'')
+      var ej=r.ejemplos.map(function(x){return '<tr><td>'+esc(titulo(x.nombre))+'<div class="mut">'+esc(x.codigo)+' · '+(x.base!=null?'distribuidor '+cop(x.base):'costo '+cop(x.costo))+'</div></td><td class="r">'+cop(x.antes)+'</td><td class="r"><b>'+cop(x.despues)+'</b></td></tr>'}).join('');
+      $('#fRes').innerHTML='<div class="card"><b>'+r.cambian+(r.cambian===1?' precio cambia':' precios cambian')+'</b>'+(r.sinCosto?'<div class="mut">'+r.sinCosto+' productos sin costo se quedan como están.</div>':'')+(r.sinBase?'<div class="mut">'+r.sinBase+' productos sin Precio Distribuidor se quedan como están.</div>':'')+(r.fijados?'<div class="mut">'+r.fijados+' precios personalizados no se tocan.</div>':'')
         +(ej?'<table><thead><tr><th>Producto</th><th class="r">Antes</th><th class="r">Después</th></tr></thead><tbody>'+ej+'</tbody></table>'+(r.cambian>r.ejemplos.length?'<div class="mut">…y '+(r.cambian-r.ejemplos.length)+' más.</div>':''):'')+'</div>';
       var a=$('#fAp');a.hidden=false;a.textContent=r.cambian?(F.modo==='derivada'?'Aplicar ':'Aplicar margen ')+'('+r.cambian+' precios)':'Guardar esta forma';
     }).catch(function(){b.disabled=false;$('#fRes').innerHTML='<div class="err">No pudimos conectar.</div>'});
@@ -1493,8 +1526,8 @@ function formaPrecios(l){
 }
 /* Personalizado: cambiar uno o varios precios de una lista sin tocar el resto */
 function editorPrecios(l){
-  var z=ZONAS[l]||{nombre:LISTAS[l]},EP={q:'',cam:{},prods:[]};
-  modal('<div class="row"><h2 class="g" style="margin:0">Precios personalizados</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div><p class="mut">Lista '+l+' · <b>'+esc(z.nombre)+'</b>. Escribe el precio nuevo solo en los productos que quieras cambiar; los demás no se tocan.</p>'
+  var z={nombre:nl(l)},EP={q:'',cam:{},prods:[]};
+  modal('<div class="row"><h2 class="g" style="margin:0">Precios personalizados</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div><p class="mut"><b>'+esc(z.nombre)+'</b>. Escribe el precio nuevo solo en los productos que quieras cambiar; los demás no se tocan.</p>'
     +'<input id="epQ" type="search" placeholder="Buscar producto o código…" autocomplete="off" aria-label="Buscar producto" style="width:100%;margin:6px 0"><div id="epLista" role="group" aria-label="Productos"><div class="skl"><i></i><i></i></div></div><div id="epRes"></div>'
     +'<div class="acciones"><button class="btn ok" id="epGo" type="button" disabled>Guardar cambios</button><button class="btn s" id="epNo" type="button">Cancelar</button></div>');
   $('#epNo').onclick=cerrar;
@@ -1568,11 +1601,11 @@ function importarCostos(){
 /* ——— Ajustes ——— */
 function editarZonas(){
   var E={n:{},g:{ciudades:{},pueblos:{}},abierto:null,q:''};
-  [1,2,3,4,5].forEach(function(l){var z=ZONAS[l]||{nombre:LISTAS[l],ciudades:[],pueblos:[]};E.n[l]=z.nombre;E.g.ciudades[l]=(z.ciudades||[]).slice();E.g.pueblos[l]=(z.pueblos||[]).slice()});
-  var dueno=function(m){for(var l=1;l<=4;l++)if(E.g.ciudades[l].indexOf(m)>=0||E.g.pueblos[l].indexOf(m)>=0)return l;return 0};
+  ORDEN_LISTAS.forEach(function(l){var z=ZONAS[l]||{nombre:nl(l),ciudades:[],pueblos:[]};E.n[l]=z.nombre;E.g.ciudades[l]=(z.ciudades||[]).slice();E.g.pueblos[l]=(z.pueblos||[]).slice()});
+  var dueno=function(m){for(var i=0;i<ORDEN_LISTAS.length;i++){var l=ORDEN_LISTAS[i];if(l!=='5'&&E.g.ciudades[l]&&(E.g.ciudades[l].indexOf(m)>=0||E.g.pueblos[l].indexOf(m)>=0))return l}return ''};
   var tit={ciudades:'Ciudades',pueblos:'Pueblos'};
   modal('<div class="row"><h2 class="g" style="margin:0">Zonas y listas</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div>'
-    +'<p class="mut">Ponle nombre a cada lista y elige sus ciudades y pueblos de la lista oficial (Santander, Norte de Santander, Arauca, Cesar, Boyacá y Antioquia). Así puedes armar zonas como «Pamplona y pueblos». Un municipio solo puede estar en una zona, así no se cruzan datos.</p>'
+    +'<p class="mut">Ponle nombre a cada lista (el Precio Distribuidor y el Precio Detal tienen nombre fijo), agrega o quita listas y elige sus ciudades y pueblos de la lista oficial (Santander, Norte de Santander, Arauca, Cesar, Boyacá y Antioquia). Así puedes armar zonas como «Pamplona y pueblos». Un municipio solo puede estar en una zona, así no se cruzan datos.</p>'
     +'<form id="fZ" novalidate><div id="zCards"></div><div id="zErr" role="alert"></div><div class="acciones"><button class="btn ok" type="submit">Guardar zonas</button><button class="btn s" id="zNo" type="button">Cancelar</button></div></form>');
   var lista=function(){
     var a=E.abierto,t=sinT(E.q),h='';
@@ -1593,11 +1626,13 @@ function editarZonas(){
   };
   var pintar=function(){
     var st=$('#zLista')?$('#zLista').scrollTop:0,h='';
-    [1,2,3,4,5].forEach(function(l){
-      h+='<div class="card"><label>Lista '+l+' · nombre<input id="zN'+l+'" data-n="'+l+'" value="'+esc(E.n[l])+'" maxlength="40" autocomplete="off"></label>';
-      h+=l===5?'<p class="mut" style="margin:8px 0 0">Detal vale para todas las ciudades: no lleva ciudades ni pueblos propios.</p>':grupo(l,'ciudades')+grupo(l,'pueblos');
+    ORDEN_LISTAS.forEach(function(l){
+      var fija=(l==='1'||l==='5');
+      h+='<div class="card">'+(fija?'<b>'+esc(E.n[l])+'</b>':'<div class="row"><label class="g">Nombre de la lista<input id="zN'+l+'" data-n="'+l+'" value="'+esc(E.n[l])+'" maxlength="40" autocomplete="off"></label><button class="btn s mini" type="button" data-del="'+l+'">Quitar lista</button></div>');
+      h+=l==='5'?'<p class="mut" style="margin:8px 0 0">El Precio Detal vale para todas las ciudades: no lleva ciudades ni pueblos propios.</p>':grupo(l,'ciudades')+grupo(l,'pueblos');
       h+='</div>';
     });
+    h+='<div class="card"><b>Agregar una lista</b><div class="row" style="margin-top:8px"><input id="zNueva" class="g" maxlength="40" placeholder="Nombre (ej. Lista 4)" aria-label="Nombre de la lista nueva" autocomplete="off"><button class="btn s mini" type="button" id="zAdd">'+iconoSvg('i-plus')+'Agregar</button></div></div>';
     $('#zCards').innerHTML=h;
     if(E.abierto){lista();$('#zLista').scrollTop=st}
   };
@@ -1616,25 +1651,29 @@ function editarZonas(){
   });
   cards.addEventListener('click',function(e){
     var q=e.target.closest('[data-q]');
-    if(q){var arr=E.g[q.dataset.c][Number(q.dataset.q)],k=arr.indexOf(q.dataset.m);if(k>=0)arr.splice(k,1);pintar();return}
+    if(q){var arr=E.g[q.dataset.c][q.dataset.q],k=arr.indexOf(q.dataset.m);if(k>=0)arr.splice(k,1);pintar();return}
+    var dl=e.target.closest('[data-del]');
+    if(dl){var id=dl.dataset.del;dl.disabled=true;api('eliminarLista',{id:id},nuevaLlave()).then(function(r){if(!r||!r.ok){dl.disabled=false;$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo quitar')+'</div>';SON.error();return}delete E.n[id];delete E.g.ciudades[id];delete E.g.pueblos[id];if(E.abierto&&E.abierto.l===id)E.abierto=null;aplicarZonas(r.zonas,r.orden);$('#zErr').innerHTML='';toast(r.message);pintar()}).catch(function(){dl.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});return}
+    if(e.target.closest('#zAdd')){var bt=e.target.closest('#zAdd');bt.disabled=true;api('crearLista',{nombre:$('#zNueva').value},nuevaLlave()).then(function(r){bt.disabled=false;if(!r||!r.ok){$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo crear')+'</div>';return}E.n[r.id]=r.zonas[r.id].nombre;E.g.ciudades[r.id]=[];E.g.pueblos[r.id]=[];aplicarZonas(r.zonas,r.orden);$('#zErr').innerHTML='';toast(r.message);pintar()}).catch(function(){bt.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});return}
     var a=e.target.closest('[data-add]');
-    if(a){var n=Number(a.dataset.add),ya=E.abierto&&E.abierto.l===n&&E.abierto.campo===a.dataset.c;E.abierto=ya?null:{l:n,campo:a.dataset.c};E.q='';pintar();var z=$('#zQ');if(z)z.focus()}
+    if(a){var n=a.dataset.add,ya=E.abierto&&E.abierto.l===n&&E.abierto.campo===a.dataset.c;E.abierto=ya?null:{l:n,campo:a.dataset.c};E.q='';pintar();var z=$('#zQ');if(z)z.focus()}
   });
   $('#zNo').onclick=cerrar;
+  cards.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='zNueva'){e.preventDefault();$('#zAdd').click()}});
   $('#fZ').onsubmit=function(e){
     e.preventDefault();
-    var zonas={};[1,2,3,4,5].forEach(function(l){zonas[l]={nombre:E.n[l],ciudades:E.g.ciudades[l],pueblos:E.g.pueblos[l]}});
+    var zonas={};ORDEN_LISTAS.forEach(function(l){zonas[l]={nombre:E.n[l],ciudades:E.g.ciudades[l],pueblos:E.g.pueblos[l]}});
     var b=this.querySelector('[type=submit]');b.disabled=true;
     api('guardarZonas',{zonas:zonas},nuevaLlave()).then(function(r){
       if(!r||!r.ok){b.disabled=false;$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';SON.error();return}
-      aplicarZonas(r.zonas);cerrar();toast('Zonas guardadas');if(S.tab==='ajustes')vistaAjustes();else vista();
+      aplicarZonas(r.zonas,r.orden);cerrar();toast('Zonas guardadas');if(S.tab==='ajustes')vistaAjustes();else vista();
     }).catch(function(){b.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
 }
 function ajustarPrecios(l){
-  var z=ZONAS[l]||{nombre:LISTAS[l]};
+  var z={nombre:nl(l)};
   modal('<div class="row"><h2 class="g" style="margin:0">Ajustar precios</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div>'
-    +'<p class="mut">Lista '+l+' · <b>'+esc(z.nombre)+'</b>. Sube o baja todos los precios de esta lista por un porcentaje. Primero ves cómo quedarían; no se cambia nada hasta que confirmes.</p>'
+    +'<p class="mut"><b>'+esc(z.nombre)+'</b>. Sube o baja todos los precios de esta lista por un porcentaje. Primero ves cómo quedarían; no se cambia nada hasta que confirmes.</p>'
     +'<form class="fld" id="fP" novalidate><div class="two"><label>Cambio en %<input id="pPct" inputmode="decimal" placeholder="Ej. 5 para subir, -3 para bajar" autocomplete="off"></label>'
     +'<label>Redondear a<select id="pRed"><option value="1">Sin redondeo</option><option value="10">10 pesos</option><option value="50">50 pesos</option><option value="100" selected>100 pesos</option><option value="500">500 pesos</option><option value="1000">1.000 pesos</option></select></label></div>'
     +'<div id="pRes" aria-live="polite"></div><div class="acciones"><button class="btn" id="pVer" type="submit">Ver cómo quedaría</button><button class="btn ok" id="pAp" type="button" hidden>Aplicar</button><button class="btn s" id="pNo" type="button">Cancelar</button></div></form>');
@@ -1673,7 +1712,7 @@ function vistaAjustes(){
     $('#app').innerHTML='<h2>Ajustes</h2>'
       +'<div class="card aj" id="cPU"><h3>Precio único</h3><div class="mut">Por decisión de Juan Carlos, este año <b>todos los vendedores y Detal usan un solo precio</b>. Las listas por zona siguen guardadas y se pueden ordenar desde el panel; cuando apagues el precio único, cada enlace vuelve a su lista y zona.</div>'
         +'<div class="fila"><div class="g"><b>Precio único</b><div class="mut" id="puEst">'+(pu?'Encendido: todos ven los precios de la lista '+lu+'.':'Apagado: cada enlace usa los precios de su lista y zona.')+'</div></div><button class="btn mini'+(pu?' s':'')+'" id="puBtn" type="button">'+(pu?'Apagar':'Encender')+'</button></div>'
-        +'<form class="fila" id="fLU"><div class="g"><b>Lista que se usa como precio único</b><div class="mut">Los precios de esa lista son los que ve todo el mundo mientras esté encendido.</div></div><div class="ctl" style="margin:0"><select id="aLU" aria-label="Lista única">'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===lu?' selected':'')+'>Lista '+n+(n===5?' (Detal)':'')+'</option>'}).join('')+'</select><button class="btn" type="submit">Guardar</button></div></form></div>'
+        +'<form class="fila" id="fLU"><div class="g"><b>Lista que se usa como precio único</b><div class="mut">Los precios de esa lista son los que ve todo el mundo mientras esté encendido.</div></div><div class="ctl" style="margin:0"><select id="aLU" aria-label="Lista única">'+ORDEN_LISTAS.map(function(n){return '<option value="'+n+'"'+(String(n)===String(lu)?' selected':'')+'>'+esc(nl(n))+'</option>'}).join('')+'</select><button class="btn" type="submit">Guardar</button></div></form></div>'
       +'<div class="card aj"><h3>Pedido mínimo</h3><div class="mut">En pesos. No se puede enviar un pedido por debajo.'+soloAdm+'</div><form id="fM">'+ctl('aMin',r.pedido_minimo,'COP',dis)+'</form></div>'
       +'<div class="card aj"><h3>WhatsApp de Detal</h3><div class="mut">Adonde llegan los pedidos del catálogo Detal (10 dígitos).</div><form id="fW">'+ctl('aWa',r.whatsapp_detal,'')+'</form></div>'
       +'<div class="card aj"><h3>Pocas unidades</h3><div class="mut">Con este número o menos se muestra «Quedan N» en el catálogo.'+soloAdm+'</div><form id="fU">'+ctl('aPoc',r.pocas_unidades,'unid.',dis)+'</form></div>'
@@ -1681,9 +1720,9 @@ function vistaAjustes(){
         +fila('fDV','Por volumen: desde','Unidades de un mismo producto. No aplica a productos por caja.','aDV',r.descuento_volumen_desde,'unid.')
         +fila('fDP','Por volumen: porcentaje','Descuento sobre esa línea.','aDP',r.descuento_volumen_pct,'%')
         +fila('fPP','Pronto pago Kerasolis','Si paga el mismo día de la entrega.','aPP',r.descuento_pronto_pago_kerasolis_pct,'%')+'</div>'
-      +'<div class="card aj"><h3>Zonas y listas de precios</h3><div class="mut">Ponle nombre a cada lista y escribe las ciudades que cubre. El nombre se ve en enlaces, productos, reportes y pedidos.</div>'
-        +[1,2,3,4,5].map(function(l){var z=ZONAS[l]||{nombre:LISTAS[l],ciudades:[]},cs=z.ciudades||[],pu=z.pueblos||[];return '<div class="fila"><div class="g"><b>Lista '+l+' · '+esc(z.nombre)+'</b><div class="mut">'+(cs.length||pu.length?esc(cs.slice(0,4).join(', '))+(cs.length>4?' y '+(cs.length-4)+' más':'')+(pu.length?(cs.length?' · ':'')+pu.length+(pu.length===1?' pueblo':' pueblos'):''):(l===5?'Todas las ciudades':'Sin ciudades escritas'))+'</div></div></div>'}).join('')
-        +'<div class="acciones" style="position:static;background:none;padding:10px 0 0"><button class="btn" id="zEdit" type="button">Editar nombres, ciudades y pueblos</button></div></div>'
+      +'<div class="card aj"><h3>Zonas y listas de precios</h3><div class="mut">Agrega o quita listas, ponles nombre y escribe las ciudades que cubren. El nombre se ve en enlaces, productos, reportes y pedidos.</div>'
+        +ORDEN_LISTAS.map(function(l){var z=ZONAS[l]||{nombre:nl(l),ciudades:[]},cs=z.ciudades||[],pu=z.pueblos||[];return '<div class="fila"><div class="g"><b>'+esc(z.nombre)+'</b><div class="mut">'+(cs.length||pu.length?esc(cs.slice(0,4).join(', '))+(cs.length>4?' y '+(cs.length-4)+' más':'')+(pu.length?(cs.length?' · ':'')+pu.length+(pu.length===1?' pueblo':' pueblos'):''):(l==='5'?'Todas las ciudades':'Sin ciudades escritas'))+'</div></div></div>'}).join('')
+        +'<div class="acciones" style="position:static;background:none;padding:10px 0 0"><button class="btn" id="zEdit" type="button">Editar listas, ciudades y pueblos</button></div></div>'
       +'<div class="card aj"><h3>Cambiar mi PIN</h3><div class="mut">Lleva de 4 a 6 números. Al cambiarlo se cierran tus otras sesiones.</div><form class="fld" id="fC"><div class="two"><label>PIN actual<input id="cA" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><label>PIN nuevo<input id="cN" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div><button class="btn mini" type="submit" style="justify-self:start">Cambiar PIN</button></form></div>'
       +'<div class="card aj"><h3>Avisos y sonido</h3><div class="mut">Cuando llega un pedido nuevo. Los avisos del navegador funcionan mientras el panel esté abierto, aunque estés en otra pestaña.</div>'
         +'<div class="fila"><div class="g"><b>Avisos del navegador</b><div class="mut" id="avEst"></div></div><button class="btn mini" id="avBtn" type="button"></button></div>'
@@ -1823,23 +1862,24 @@ function revisarRestock(){
 }
 
 /* ——— Productos y precios ——— */
-var NOMBRE_LISTA={1:'Bucaramanga',2:'Sábana y pueblos',3:'Pamplona/Cúcuta',4:'Arauca/Tibú',5:'Detal'};
+var NOMBRE_LISTA={1:'Precio Distribuidor',2:'Lista 1',3:'Lista 2',4:'Lista 3',5:'Precio Detal'};
 var ZONAS={},MUNI={};
-/* Nombres y ciudades de las 5 listas (los define el gerente en Ajustes): todo el panel los usa */
-function aplicarZonas(z){
+/* Nombres y ciudades de las listas de precios (el Distribuidor y el Detal son fijos; las demás las agrega y quita el gerente): todo el panel las usa */
+function aplicarZonas(z,orden){
   ZONAS=z||{};
+  if(orden&&orden.length)ORDEN_LISTAS=orden.map(String);
   Object.keys(ZONAS).forEach(function(l){LISTAS[l]=ZONAS[l].nombre;NOMBRE_LISTA[l]=ZONAS[l].nombre});
 }
 function cargarZonas(){
   return api('leerZonas',{}).then(function(r){
-    if(r&&r.ok){var antes=JSON.stringify(ZONAS);aplicarZonas(r.zonas);MUNI=r.municipios||{};return antes!==JSON.stringify(ZONAS)}
+    if(r&&r.ok){var antes=JSON.stringify(ZONAS)+ORDEN_LISTAS.join();aplicarZonas(r.zonas,r.orden);MUNI=r.municipios||{};return antes!==JSON.stringify(ZONAS)+ORDEN_LISTAS.join()}
     return false;
   }).catch(function(){return false});
 }
 function problemasProd(p){
   var pr=[];
   if(!p.activo)return pr;
-  if([1,2,3,4,5].some(function(l){return !p.precios[l]}))pr.push('precio');
+  if(['1','5'].some(function(l){return !p.precios[l]}))pr.push('precio');
   if(p.stock===null||p.stock<=0)pr.push('stock');
   return pr;
 }
@@ -1863,7 +1903,7 @@ function pintarProductos(){
     +'<input id="qP" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar producto" placeholder="Buscar por código, nombre o marca  ( / )" value="'+esc(S.qprod||'')+'" style="margin-bottom:12px">';
   h+=lista.length?lista.map(function(p){
     var pr=problemasProd(p),cls=!p.activo?'':(pr.length?'st-POR_APROBAR':'st-APROBADO');
-    var precios=[1,2,3,4,5].map(function(l){return '<span class="pr'+(p.precios[l]?'':' falta')+'"><i>'+esc(NOMBRE_LISTA[l])+'</i><b>'+(p.precios[l]?cop(p.precios[l]):'sin precio')+'</b></span>'}).join('');
+    var precios=ORDEN_LISTAS.map(function(l){return '<span class="pr'+(p.precios[l]?'':' falta')+'"><i>'+esc(nl(l))+'</i><b>'+(p.precios[l]?cop(p.precios[l]):'sin precio')+'</b></span>'}).join('');
     var pills=(p.activo?'':'<span class="pill p-RECHAZADO">apagado</span>')+(p.activo&&pr.indexOf('precio')>=0?'<span class="pill p-POR_APROBAR">falta precio</span>':'')+(p.activo&&pr.indexOf('stock')>=0?'<span class="pill p-POR_APROBAR">sin stock</span>':'');
     return '<div class="card pedido ped prod '+cls+(p.activo?'':' off')+'" data-c="'+esc(p.codigo)+'"><div class="av2" aria-hidden="true">'+esc((p.marca||'?').charAt(0).toUpperCase())+'</div>'
       +'<div class="t"><b>'+esc(titulo(p.nombre))+(p.tono_presentacion?'<span class="id">'+esc(titulo(p.tono_presentacion))+'</span>':'')+'</b>'
@@ -1893,14 +1933,14 @@ function formProducto(codigo){
     +'<div class="two"><label>Se vende por<select id="pUV"'+dis()+'><option value="unidad"'+(p.unidad_venta==='unidad'?' selected':'')+'>Unidad</option><option value="caja"'+(p.unidad_venta==='caja'?' selected':'')+'>Caja</option></select></label>'+inp('pPor','Unidades por caja',p.unidades_por_caja,'inputmode="numeric"')+'</div>'
     +'<div class="two">'+inp('pFoto','Foto (opcional: vacío = se busca por el código)',p.foto,'maxlength="60" placeholder="EJ-004.jpg"')+'<label>Novedad<select id="pNov"'+dis()+'><option value="0"'+(p.novedad?'':' selected')+'>No</option><option value="1"'+(p.novedad?' selected':'')+'>Sí</option></select></label></div>'
     +'<label>Estado<select id="pAct"><option value="1"'+(p.activo?' selected':'')+'>Activo</option><option value="0"'+(p.activo?'':' selected')+'>Apagado (no se muestra)</option></select></label>'
-    +'<b>Precios con IVA</b><div class="two">'+[1,2,3,4,5].map(function(l){return inp('pP'+l,'Lista '+l+' · '+NOMBRE_LISTA[l]+((p.fijados||[]).indexOf(l)>=0?' (personalizado)':''),p.precios[l]||'','inputmode="numeric"',true)}).join('')+'</div>'
+    +'<b>Precios con IVA</b><div class="two">'+ORDEN_LISTAS.map(function(l){return inp('pP'+l,nl(l)+((p.fijados||[]).indexOf(Number(l))>=0?' (personalizado)':''),p.precios[l]||'','inputmode="numeric"',true)}).join('')+'</div>'
     +'<div class="two">'+inp('pCosto','Costo (opcional: sirve para calcular por margen)',p.costo||'','inputmode="numeric" placeholder="Ej. 5000"',true)+'</div>'
     +'<p class="mut">Un precio vacío o en 0 significa que el producto no se ofrece en esa lista.</p><div id="pErr"></div>'
     +'<div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>';
   modal(h);$('#cerr').onclick=cerrar;$('#no').onclick=cerrar;
   $('#fP').onsubmit=function(e){
     e.preventDefault();
-    var pr={};[1,2,3,4,5].forEach(function(l){pr[l]=aNumero($('#pP'+l).value)});
+    var pr={};ORDEN_LISTAS.forEach(function(l){pr[l]=aNumero($('#pP'+l).value)});
     var prod={codigo:$('#pCod').value.trim(),marca:$('#pMarca').value,nombre:$('#pNom').value,tono_presentacion:$('#pTono').value,descripcion:$('#pDesc').value,unidad_venta:$('#pUV').value,unidades_por_caja:aNumero($('#pPor').value)||1,foto:$('#pFoto').value.trim(),novedad:$('#pNov').value==='1',activo:$('#pAct').value==='1',precios:pr};
     var cs=$('#pCosto').value.trim();if(cs!=='')prod.costo=aNumero(cs);
     var b=this.querySelector('button[type=submit]');b.disabled=true;
@@ -1915,9 +1955,15 @@ function formProducto(codigo){
 /* ——— Importar el Excel de productos y precios ——— */
 var CAMPOS_IMP=[['codigo','Código',/c[oó]d|ref|sku/i],['marca','Marca',/marca|l[ií]nea/i],['nombre','Nombre',/nombre|producto|art[ií]culo/i],['tono_presentacion','Tono o presentación',/tono|presentaci|variante|color/i],
   ['descripcion','Descripción',/descrip|detalle/i],['unidad_venta','Se vende por (unidad/caja)',/venta|vende/i],['unidades_por_caja','Unidades por caja',/caja/i],['foto','Foto',/foto|imagen/i],['novedad','Novedad',/novedad|nuevo/i],['activo','Activo',/activo|habilitado/i],['costo','Costo (opcional, para calcular por margen)',/costo|cost/i],
-  ['p1','Precio lista 1 · Bucaramanga',/lista.?1|bucaramanga/i],['p2','Precio lista 2 · Sábana y pueblos',/lista.?2|s[aá]bana|pueblos/i],['p3','Precio lista 3 · Pamplona/Cúcuta',/lista.?3|pamplona|c[uú]cuta/i],['p4','Precio lista 4 · Arauca/Tibú',/lista.?4|arauca|tib[uú]/i],['p5','Precio lista 5 · Detal',/lista.?5|detal/i]];
+  ];
+function camposImp(){
+  var esc2=function(t){return String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+  return CAMPOS_IMP.filter(function(c){return !/^p\d+$/.test(c[0])}).concat(ORDEN_LISTAS.map(function(id){
+    var n=nl(id),re=id==='1'?/distribuidor|precio.?venta|^venta$/i:id==='5'?/detal/i:new RegExp('(^|[^a-z0-9])'+esc2(n)+'($|[^a-z0-9])','i');
+    return ['p'+id,'Precio · '+n,re]}));
+}
 var IMP=null;
-function etiquetaImp(c){var m=/^p(\d)$/.exec(c[0]);return m?'Precio lista '+m[1]+' · '+(LISTAS[m[1]]||''):c[1]}
+function etiquetaImp(c){return c[1]}
 function importarExcel(){
   modal('<div class="row"><h2 class="g" style="margin:0">Importar productos y precios</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
     +'<p class="mut">Sube el Excel de Juan Carlos (una fila por producto, con una columna de precio por lista). Primero se valida todo y, si hay un solo error, no se escribe nada.</p>'
@@ -1936,9 +1982,9 @@ function importarExcel(){
 }
 function mapaImp(){
   var usados={},sel={};
-  CAMPOS_IMP.forEach(function(c){IMP.cab.forEach(function(h,i){if(sel[c[0]]===undefined&&!usados[i]&&c[2].test(h)){sel[c[0]]=i;usados[i]=1}})});
+  camposImp().forEach(function(c){IMP.cab.forEach(function(h,i){if(sel[c[0]]===undefined&&!usados[i]&&c[2].test(h)){sel[c[0]]=i;usados[i]=1}})});
   var op=function(v){return '<option value="-1">— No usar —</option>'+IMP.cab.map(function(c,i){return '<option value="'+i+'"'+(i===v?' selected':'')+'>'+esc(c||('Columna '+(i+1)))+'</option>'}).join('')};
-  $('#iBody').innerHTML='<p class="mut">'+IMP.datos.length+' filas con datos. Revisa que cada campo apunte a la columna correcta:</p><div class="fld">'+CAMPOS_IMP.map(function(c){return '<label>'+esc(etiquetaImp(c))+'<select data-c="'+c[0]+'">'+op(sel[c[0]]===undefined?-1:sel[c[0]])+'</select></label>'}).join('')+'</div>'
+  $('#iBody').innerHTML='<p class="mut">'+IMP.datos.length+' filas con datos. Revisa que cada campo apunte a la columna correcta:</p><div class="fld">'+camposImp().map(function(c){return '<label>'+esc(etiquetaImp(c))+'<select data-c="'+c[0]+'">'+op(sel[c[0]]===undefined?-1:sel[c[0]])+'</select></label>'}).join('')+'</div>'
     +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="iDes" style="width:auto;min-height:0"> Apagar los productos que NO vienen en este archivo</label><div class="row" style="margin-top:12px"><button class="btn" id="iVal">Validar</button></div><div id="iRes"></div>';
   $('#iVal').onclick=function(){enviarImp('validar')};
 }
@@ -1951,7 +1997,7 @@ function filasImp(){
     var nov=v(x.r,'novedad'),act=v(x.r,'activo');
     return {_fila:x.n,codigo:String(v(x.r,'codigo')==null?'':v(x.r,'codigo')).trim(),marca:v(x.r,'marca'),nombre:v(x.r,'nombre'),tono_presentacion:v(x.r,'tono_presentacion'),descripcion:v(x.r,'descripcion'),
       unidad_venta:uv,unidades_por_caja:por,foto:v(x.r,'foto'),novedad:nov===undefined?false:/^(si|sí|1|true|x)$/i.test(String(nov).trim()),activo:act===undefined?true:!/^(no|0|false)$/i.test(String(act).trim()),
-      costo:v(x.r,'costo'),precios:{1:v(x.r,'p1'),2:v(x.r,'p2'),3:v(x.r,'p3'),4:v(x.r,'p4'),5:v(x.r,'p5')}};
+      costo:v(x.r,'costo'),precios:(function(){var o={};ORDEN_LISTAS.forEach(function(id){o[id]=v(x.r,'p'+id)});return o})()};
   });
 }
 function enviarImp(modo){
@@ -2035,7 +2081,7 @@ function exportarExcel(btn){
     hoja('Vendedores',[['Vendedor','Ventas','Pedidos','Unidades','Clientes','Ticket','Por aprobar','Valor por aprobar']].concat(d.vendedores.map(function(v){return [v.nombre,v.ventas,v.pedidos,v.unidades,v.clientes,v.ticket,v.pendientes||0,v.valorPendiente||0]})));
     hoja('Marcas',[['Marca','Ventas']].concat(d.marcas.map(function(m){return [m.marca,m.ventas]})));
     hoja('Productos',[['Producto','Tono','Marca','Cantidad','Unidades','Ventas']].concat(d.productos.map(function(p){return [p.nombre,p.tono||'',p.marca,p.cantidad,p.unidades,p.ventas]})));
-    hoja('Listas',[['Lista','Zona','Pedidos','Ventas']].concat(d.listas.map(function(l){return [l.lista,NOMBRE_LISTA[l.lista]||'',l.pedidos,l.ventas]})));
+    hoja('Listas',[['Lista','Zona','Pedidos','Ventas']].concat(d.listas.map(function(l){return [l.lista,nl(l.lista),l.pedidos,l.ventas]})));
     hoja('Clientes',[['Negocio','Teléfono','Pedidos','Ventas','Ticket','Primer pedido','Último pedido','Días desde el último','Días entre pedidos','Regularidad','Vendedores']].concat(d.clientes.map(function(c){return [c.negocio,c.telefono,c.pedidos,c.ventas,c.ticket,c.primero,c.ultimo,c.diasDesdeUltimo,c.intervaloDias==null?'':c.intervaloDias,c.regularidad,c.vendedores.join(' / ')]})));
     var nombre='reporte-distrisander-'+d.desde+'-a-'+d.hasta+'.xlsx';
     if(window.__noDescargar){window.__excelHojas=wb.SheetNames.slice();window.__excelNombre=nombre}
@@ -2076,7 +2122,7 @@ function pintarReporte(soloPeriodo){
   var ps=d.productos.slice().sort(function(a,b){return REP.prod==='valor'?b.ventas-a.ventas:b.unidades-a.unidades}).slice(0,15);
   h+='<div class="card"><div class="row"><b class="g">Productos más pedidos</b><button class="chip'+(REP.prod==='valor'?' on':'')+'" data-pr="valor">Por valor</button><button class="chip'+(REP.prod==='unid'?' on':'')+'" data-pr="unid">Por unidades</button></div><table><thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Valor</th></tr></thead><tbody>'
     +ps.map(function(p){return '<tr><td>'+esc(p.nombre)+(p.tono?' <span class="mut">('+esc(p.tono)+')</span>':'')+'<div class="mut">'+esc(p.marca)+'</div></td><td class="r">'+p.cantidad+(p.unidad_venta==='caja'?' cajas<div class="mut">'+p.unidades+' unid.</div>':'')+'</td><td class="r">'+cop(p.ventas)+'</td></tr>'}).join('')+'</tbody></table></div>';
-  h+='<div class="card"><b>Por lista de precios (zona)</b><table><tbody>'+d.listas.map(function(l){return '<tr><td>Lista '+esc(l.lista)+' · '+esc(NOMBRE_LISTA[l.lista]||'')+'</td><td class="r">'+l.pedidos+' pedidos</td><td class="r">'+cop(l.ventas)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="card"><b>Por lista de precios (zona)</b><table><tbody>'+d.listas.map(function(l){return '<tr><td>'+esc(nl(l.lista))+'</td><td class="r">'+l.pedidos+' pedidos</td><td class="r">'+cop(l.ventas)+'</td></tr>'}).join('')+'</tbody></table></div>';
   var cl=d.clientes.slice();
   if(REP.cli==='frecuencia')cl.sort(function(a,b){return b.pedidos-a.pedidos||b.ventas-a.ventas});
   if(REP.cli==='reactivar')cl=cl.filter(function(c){return c.diasDesdeUltimo>Math.max(45,(c.intervaloDias||0)*2)}).sort(function(a,b){return b.diasDesdeUltimo-a.diasDesdeUltimo});
