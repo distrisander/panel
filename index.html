@@ -186,6 +186,19 @@ button[type=submit]:disabled::before,.btn.cargando::before{content:"";width:16px
 /* Tarjeta de pedido y de producto */
 .ped{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;content-visibility:auto;contain-intrinsic-size:auto 120px}
 .av2{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#f6ecd0,#e8d49a);color:#5d4510;font:600 1rem var(--disp);flex:none}
+.av2.conlogo{background:#111;overflow:hidden}.av2.conlogo img{width:100%;height:100%;object-fit:contain;padding:5px}
+/* Logos de marcas y «Banner con IA» */
+.logo-campo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo-prev{width:112px;height:112px;border-radius:18px;border:1.5px dashed #cfc3a6;background:#111;display:grid;place-items:center;overflow:hidden;flex:none;color:#d9d1bf;font-size:0.8125rem;text-align:center;padding:6px}
+.logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
+.ia-campos{display:grid;gap:14px;margin-top:10px}
+.ia-marcas{border:1.5px solid var(--line2);border-radius:14px;padding:10px 14px;display:grid;gap:8px;margin:0}
+.ia-marcas legend{font-size:0.8125rem;color:var(--mut);font-weight:600;padding:0 6px}
+.ia-marcas label{display:flex;align-items:center;gap:10px;font-size:0.9375rem;color:var(--ink);font-weight:500;min-height:36px}
+.ia-marcas input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold-d)}
+textarea.ia-prompt{min-height:300px;font:0.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#faf7ef;resize:vertical}
+.adj{display:grid;gap:10px;margin-top:6px}.adj-t{font-weight:700;font-size:0.875rem}
+.adj-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ped.st-APROBADO .av2{background:linear-gradient(135deg,#e6f4ea,#bfe0c8);color:#1f5230}
 .ped.st-RECHAZADO .av2,.ped.st-ANULADO .av2{background:linear-gradient(135deg,#f8e6e3,#ecc3bd);color:#7d2a21}
 .ped .t{min-width:0}.ped .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -791,9 +804,12 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.17',SERVIDOR_MIN='2026.11.14';
+var VERSION_PANEL='2026.11.18',SERVIDOR_MIN='2026.11.15';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.18',f:'27 de noviembre de 2026',t:'Banners con IA y logos de las marcas',items:[
+  ['nuevo','Marcas y banners: botón «Prompt para banner con IA». Escribes el tema, eliges las marcas y el estilo, copias el prompt y descargas los logos para adjuntarlos a la IA (ChatGPT, Gemini…).'],
+  ['nuevo','Cada marca tiene su campo para subir el logo (PNG, JPG o WEBP). Queda guardado en el Drive de Distrisander, en «04 Logos y marcas». Necesita el servidor 2026.11.15.']]},
  {v:'2026.11.17',f:'26 de noviembre de 2026',t:'Aviso de actualización',items:[
   ['arreglo','El aviso «Actualización disponible» de la píldora ya funciona de verdad: la política de seguridad de la página le bloqueaba la consulta de la versión nueva.']]},
  {v:'2026.11.16',f:'26 de noviembre de 2026',t:'El panel tiene su propia dirección',items:[
@@ -2049,16 +2065,17 @@ function vistaMarcas(){
 function pintarMarcas(){
   var hoy=fTxt(new Date());
   var vigente=function(b){return b.activo&&(!b.desde||b.desde<=hoy)&&(!b.hasta||b.hasta>=hoy)};
-  var h='<div class="row"><h2 class="g">Banners de la portada</h2><button class="btn mini" id="nuevoB">Nuevo banner</button></div><p class="mut">Las promociones que rotan arriba del catálogo. Un banner no se borra: se apaga. La imagen es opcional (sin imagen se muestra el texto sobre fondo negro y dorado).</p>';
+  var h='<div class="row"><h2 class="g">Banners de la portada</h2><button class="btn mini" id="nuevoB">Nuevo banner</button></div><p class="mut">Las promociones que rotan arriba del catálogo. Un banner no se borra: se apaga. La imagen es opcional (sin imagen se muestra el texto sobre fondo negro y dorado).</p><p style="margin:0 0 12px"><button class="btn s" id="bannerIA" type="button">'+iconoSvg('i-copy')+'Prompt para banner con IA</button></p>';
   h+=MB.banners.length?MB.banners.map(function(b){
     return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta"><span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>'+esc(b.imagen)+'</span>':'')+'</div></div>'
       +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay banners','Crea el primero con «Nuevo banner».');
   h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+(MB.puedeMarcas?'':'<p class="mut">Solo el administrador cambia las marcas.</p>');
   h+=MB.marcas.map(function(m){
-    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr)"><div class="av2" aria-hidden="true">'+esc(iniciales(m.marca))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logo?'<span>logo '+esc(m.logo)+'</span>':'')+'</div></div></div>'}).join('');
+    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr)"><div class="av2'+(m.logoDatos?' conlogo':'')+'" aria-hidden="true">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logoDatos?'<span>con logo</span>':(m.logo&&!/^drive:/.test(m.logo)?'<span>logo '+esc(m.logo)+'</span>':'<span>sin logo</span>'))+'</div></div></div>'}).join('');
   $('#app').innerHTML=h;
   $('#app').onclick=function(e){
     if(e.target.closest('#nuevoB'))return formBanner();
+    if(e.target.closest('#bannerIA'))return bannerIA();
     if(e.target.closest('#nuevaM'))return formMarca();
     var b=e.target.closest('[data-b]');if(b)return formBanner(Number(b.dataset.b));
     var m=e.target.closest('[data-m]');if(m&&MB.puedeMarcas)formMarca(m.dataset.m);
@@ -2090,9 +2107,15 @@ function formMarca(nombre){
   modal('<div class="row"><h2 class="g" style="margin:0">'+(nueva?'Nueva marca':esc(m.marca))+'</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
     +'<form class="fld" id="fM2"><label>Nombre de la marca<input id="mNom" value="'+esc(m.marca)+'" maxlength="40" '+(nueva?'':'readonly')+'></label>'
     +'<label>Descripción corta (opcional)<input id="mDes" value="'+esc(m.descripcion)+'" maxlength="80" placeholder="Ej. Maquillaje"></label>'
-    +'<div class="two"><label>Orden en el catálogo<input id="mOrd" value="'+m.orden+'" inputmode="numeric"></label><label>Logo (nombre del archivo, opcional)<input id="mLog" value="'+esc(m.logo)+'" maxlength="60" placeholder="kerasolis.png"></label></div>'
+    +'<label>Orden en el catálogo<input id="mOrd" value="'+m.orden+'" inputmode="numeric"></label>'
+    +'<div class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logo de la marca</span><div class="logo-campo"><div class="logo-prev" id="mLogPrev" role="img" aria-label="Vista previa del logo">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':'Sin logo')+'</div>'
+    +'<div style="display:grid;gap:8px;min-width:0;flex:1 1 200px"><input type="hidden" id="mLog" value="'+esc(m.logo)+'"><input type="file" id="mFile" accept="image/png,image/jpeg,image/webp" hidden>'
+    +'<button class="btn s mini" type="button" id="mSub"'+(nueva?' disabled':'')+'>'+(m.logoDatos?'Cambiar logo':'Subir logo')+'</button>'
+    +'<p class="mut" id="mNota" style="margin:0" aria-live="polite">'+(nueva?'Guarda la marca primero y luego podrás subir su logo.':'PNG con fondo transparente, de 600 px de ancho o más (se reduce solo a 800 px). También sirve JPG o WEBP.')+'</p></div></div></div>'
     +'<div id="mErr"></div><div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#cerr').onclick=cerrar;$('#no').onclick=cerrar;
+  $('#mSub').onclick=function(){$('#mFile').click()};
+  $('#mFile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)subirLogoDeMarca(m.marca,f)};
   $('#fM2').onsubmit=function(e){
     e.preventDefault();var s=this.querySelector('button[type=submit]');s.disabled=true;
     api('guardarMarca',{marca:{marca:$('#mNom').value,descripcion:$('#mDes').value,orden:aNumero($('#mOrd').value),logo:$('#mLog').value.trim()},crear:nueva},nuevaLlave()).then(function(r){
@@ -2101,6 +2124,134 @@ function formMarca(nombre){
       cerrar();toast(r.message);vistaMarcas();
     }).catch(function(){s.disabled=false;$('#mErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
+}
+
+/* ——— Logo de una marca: se reduce en el celular y se sube a Drive (servidor 2026.11.15) ——— */
+function reducirLogo(file){
+  return new Promise(function(ok,no){
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type))return no(new Error('Usa una imagen PNG, JPG o WEBP (no SVG).'));
+    if(file.size>8*1024*1024)return no(new Error('La imagen es muy pesada (máximo 8 MB).'));
+    var fr=new FileReader();
+    fr.onerror=function(){no(new Error('No se pudo leer la imagen.'))};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){no(new Error('La imagen está dañada o no se puede abrir.'))};
+      im.onload=function(){
+        var lado=Math.max(im.naturalWidth,im.naturalHeight);
+        function hacer(max){
+          var k=Math.min(1,max/lado),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');
+          cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+          var d=cv.toDataURL('image/png');
+          if(d.length>930000){var wp=cv.toDataURL('image/webp',.92);if(/^data:image\/webp/.test(wp)&&wp.length<d.length)d=wp}
+          return d}
+        var d=hacer(800);if(d.length>930000)d=hacer(600);if(d.length>930000)d=hacer(400);
+        if(d.length>930000)no(new Error('La imagen sigue muy pesada. Prueba con una más simple.'));else ok(d)};
+      im.src=fr.result};
+    fr.readAsDataURL(file)})
+}
+function subirLogoDeMarca(marca,file){
+  var nota=$('#mNota'),b=$('#mSub');if(!nota)return;
+  nota.textContent='Preparando la imagen…';if(b)b.disabled=true;
+  reducirLogo(file).then(function(d){
+    nota.textContent='Subiendo el logo…';
+    return api('subirLogoMarca',{marca:marca,imagen:d},nuevaLlave()).then(function(r){
+      if(b)b.disabled=false;
+      if(!r||!r.ok){var msj=(r&&r.message)||'No se pudo subir el logo.';if(/Acción no reconocida/.test(msj))msj='El servidor todavía no tiene esta función: hay que publicar la versión 2026.11.15 (avisa a Kevin).';nota.innerHTML='<span style="color:var(--bad);font-weight:600">'+esc(msj)+'</span>';return}
+      var x=MB.marcas.filter(function(y){return y.marca===marca})[0];
+      if(x){x.logo=r.logo;x.logoDatos=d}
+      if($('#mLog'))$('#mLog').value=r.logo;
+      if($('#mLogPrev'))$('#mLogPrev').innerHTML='<img alt="" src="'+esc(d)+'">';
+      if(b)b.textContent='Cambiar logo';
+      nota.textContent='Logo guardado en el Drive de Distrisander.';toast('Logo guardado');
+      pintarMarcas();
+    })
+  }).catch(function(e){if(b)b.disabled=false;nota.innerHTML='<span style="color:var(--bad);font-weight:600">'+esc((e&&e.message)||'No se pudo subir el logo.')+'</span>'})
+}
+
+/* ——— Banner con IA: arma el prompt (con el tema, las marcas y las reglas del catálogo) y los logos para adjuntar ——— */
+var IA={tema:'',marcas:null,estilo:'elegante',logos:'ia'};
+var IA_ESTILOS={
+  elegante:'Elegante y premium: fondo negro profundo (#111111) con detalles dorados (#C9A24B), brillos suaves y sensación de lujo cálido.',
+  claro:'Claro y fresco: fondo crema (#F6F0E4) con acentos dorados (#C9A24B) y negro (#111111); luminoso, limpio y delicado.',
+  festivo:'Festivo y llamativo: negro y dorado con destellos y confeti dorado, energía de promoción, sin perder la elegancia.'};
+function slugTxt(t,max){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,max||30).replace(/-+$/,'')}
+function promptBanner(o){
+  var ms=o.marcas,tema=String(o.tema||'').trim()||'promoción general de la tienda (sin fecha ni descuento específico)';
+  var nombres=ms.map(function(m){return m.marca+(m.descripcion?' ('+m.descripcion.toLowerCase()+')':'')});
+  var L=[];
+  L.push('Crea la imagen de un BANNER para la portada del catálogo web de una distribuidora de cosméticos llamada «Distrisander Cosméticos» (Colombia).');
+  L.push('');
+  L.push('TEMA DEL BANNER: '+tema);
+  L.push('');
+  L.push('FORMATO');
+  L.push('- Tamaño: 2400 × 720 píxeles (proporción 10:3, horizontal). Entrega JPG o PNG, sin transparencia.');
+  L.push('- Zona segura: el catálogo recorta la imagen según la pantalla (en el celular se ve casi completa; en el computador se recorta arriba y abajo). Pon todo lo importante dentro de la franja central (60 % de la altura) y a más del 6 % de distancia de los bordes laterales.');
+  L.push('- El catálogo escribe el texto del banner encima, en la esquina inferior izquierda: deja esa zona despejada, sin logos ni detalles importantes (fondo más tranquilo y oscuro).');
+  L.push('- NO escribas texto en la imagen: sin títulos, precios, fechas, eslóganes ni letras inventadas. Solo logos y arte.');
+  L.push('');
+  if(o.logos==='ia'){
+    L.push('LOGOS (te adjunto los archivos)');
+    L.push('- Logo de Distrisander: el archivo adjunto «distrisander-logo». Es el elemento principal.');
+    L.push(ms.length?'- Logos de las marcas: '+nombres.join(', ')+'. Adjunto un archivo por marca ('+ms.map(function(m){return 'logo-'+slugTxt(m.marca)}).join(', ')+').':'- Este banner no lleva logos de marcas.');
+    L.push('- Usa los logos adjuntos EXACTAMENTE como son: no los redibujes, no cambies sus colores, proporciones ni letras, y no agregues ni inventes otros logos o marcas. Si un logo se ve mal sobre el fondo, ponle detrás una placa o un resplandor suave en vez de modificarlo.');
+    L.push('- Distribución sugerida: en el lado derecho, dentro de la franja central: el logo de Distrisander (más grande) y debajo, en una sola fila'+(ms.length?', los logos de las marcas':'')+', todos con un tamaño visual parecido y con aire alrededor.');
+  }else{
+    L.push('LOGOS (los coloco yo después)');
+    L.push('- NO dibujes ningún logo ni letra. Deja espacios vacíos, limpios y bien definidos en el lado derecho, dentro de la franja central: uno ancho para el logo de Distrisander'+(ms.length?' y una fila de espacios para: '+ms.map(function(m){return m.marca}).join(', '):'')+'.');
+  }
+  L.push('');
+  L.push('ESTILO');
+  L.push('- '+IA_ESTILOS[o.estilo]);
+  L.push('- Paleta de Distrisander: negro #111111, dorado #C9A24B, crema #F6F0E4 y blanco. Evita otros colores fuertes.');
+  L.push('- Elementos visuales: cosméticos (frascos, texturas cremosas, pinceladas de maquillaje, brillos), cabello sedoso y flores u hojas sutiles'+(ms.length?', según las marcas: '+nombres.join(', '):'')+'. Sin personas reconocibles ni rostros de famosos, y sin productos de otras marcas.');
+  L.push('- Calidad profesional: nítida, bien iluminada, sin deformaciones ni letras raras.');
+  L.push('');
+  L.push('ENTREGA');
+  L.push('- Una imagen final del banner (y, si puedes, una segunda variante).');
+  L.push('- Nombre sugerido del archivo: '+(slugTxt(tema,30)||'banner')+'.jpg');
+  return L.join('\n');
+}
+function extDe(datos){var m=/^data:image\/(png|jpeg|webp)/.exec(datos||'');return m?(m[1]==='jpeg'?'jpg':m[1]):'png'}
+function bannerIA(){
+  if(IA.marcas===null)IA.marcas=MB.marcas.map(function(m){return m.marca});
+  var sel=function(){return MB.marcas.filter(function(m){return IA.marcas.indexOf(m.marca)>=0})};
+  modal('<div class="row"><h2 class="g" style="margin:0">Banner con IA</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
+    +'<p class="mut">Copia el prompt, pégalo en tu IA de imágenes (ChatGPT, Gemini…) y adjunta los logos de más abajo. Cuando tengas la imagen, pásasela a Kevin (o guárdala en el Drive «05 Banners y promociones») y aquí crea el banner con el nombre del archivo.</p>'
+    +'<div class="ia-campos" id="iaCampos">'
+    +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿De qué es el banner? (promoción, tema o fecha)</span><textarea id="iaTema" rows="2" maxlength="200" placeholder="Ej. Black Friday: 10 % en Kerasolis"></textarea></label>'
+    +'<fieldset class="ia-marcas"><legend>Marcas que salen en el banner</legend>'+(MB.marcas.length?MB.marcas.map(function(m,i){return '<label><input type="checkbox" data-iam="'+i+'"'+(IA.marcas.indexOf(m.marca)>=0?' checked':'')+'>'+esc(m.marca)+(m.descripcion?' <span class="mut">· '+esc(m.descripcion)+'</span>':'')+'</label>'}).join(''):'<span class="mut">Todavía no hay marcas.</span>')+'</fieldset>'
+    +'<div class="two"><label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Estilo</span><select id="iaEst"><option value="elegante">Elegante: negro y dorado</option><option value="claro">Claro y fresco: crema y dorado</option><option value="festivo">Festivo: destellos y confeti</option></select></label>'
+    +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logos</span><select id="iaLog"><option value="ia">La IA coloca los logos adjuntos</option><option value="fondo">Solo el fondo: yo pongo los logos</option></select></label></div></div>'
+    +'<h3 style="margin:18px 0 6px">Prompt</h3><textarea class="ia-prompt" id="iaTxt" readonly aria-label="Prompt para la IA"></textarea>'
+    +'<div class="row" style="margin-top:10px"><button class="btn" type="button" id="iaCop">'+iconoSvg('i-copy')+'Copiar prompt</button></div>'
+    +'<p class="mut" style="margin:6px 0 0">Si la IA deforma los logos, elige «Solo el fondo» y pon los logos tú después (Canva, PowerPoint…).</p>'
+    +'<h3 style="margin:18px 0 6px">Archivos para adjuntar a la IA</h3><div id="iaAdj"></div>');
+  $('#cerr').onclick=cerrar;
+  $('#iaTema').value=IA.tema;$('#iaEst').value=IA.estilo;$('#iaLog').value=IA.logos;
+  function pintar(){
+    var ms=sel();
+    $('#iaTxt').value=promptBanner({tema:IA.tema,marcas:ms,estilo:IA.estilo,logos:IA.logos});
+    var h='<div class="adj"><div class="adj-t">Logo de Distrisander</div><div class="adj-f">'
+      +[['dorado','Dorado','fondos oscuros'],['blanco','Blanco','fondos oscuros'],['negro','Negro','fondos claros']].map(function(x){return '<a class="btn s mini" download="distrisander-logo-'+x[0]+'.png" href="img/marca/distrisander-logo-'+x[0]+'.png">'+x[1]+' <span class="mut">('+x[2]+')</span></a>'}).join('')+'</div>';
+    h+='<div class="adj-t" style="margin-top:6px">Logos de las marcas</div><div class="adj-f">';
+    if(!ms.length)h+='<span class="mut">No elegiste marcas.</span>';
+    ms.forEach(function(m){
+      if(m.logoDatos)h+='<a class="btn s mini" download="logo-'+esc(slugTxt(m.marca))+'.'+extDe(m.logoDatos)+'" href="'+esc(m.logoDatos)+'">'+esc(m.marca)+'</a>';
+      else h+='<span class="pill w">Falta el logo de '+esc(m.marca)+'</span>'+(MB.puedeMarcas?'<button class="btn mini" type="button" data-sub="'+esc(m.marca)+'">Subir logo</button>':'<span class="mut">(lo sube el administrador)</span>');
+    });
+    h+='</div></div>';$('#iaAdj').innerHTML=h;
+  }
+  $('#iaCampos').oninput=$('#iaCampos').onchange=function(e){
+    var t=e.target;
+    if(t.id==='iaTema')IA.tema=t.value;
+    else if(t.id==='iaEst')IA.estilo=t.value;
+    else if(t.id==='iaLog')IA.logos=t.value;
+    else if(t.dataset&&t.dataset.iam!==undefined){var nom=MB.marcas[Number(t.dataset.iam)].marca,i=IA.marcas.indexOf(nom);if(t.checked&&i<0)IA.marcas.push(nom);else if(!t.checked&&i>=0)IA.marcas.splice(i,1)}
+    pintar();
+  };
+  $('#iaAdj').onclick=function(e){var b=e.target.closest('[data-sub]');if(b){cerrar();formMarca(b.dataset.sub)}};
+  $('#iaCop').onclick=function(){copiar($('#iaTxt').value)};
+  pintar();
 }
 
 /* ——— Inicio ——— */
