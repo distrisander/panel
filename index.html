@@ -822,9 +822,12 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.23',SERVIDOR_MIN='2026.11.19';
+var VERSION_PANEL='2026.11.24',SERVIDOR_MIN='2026.11.19';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.24',f:'27 de noviembre de 2026',t:'Enlaces: vista de cliente, compartir y datos de la zona',items:[
+  ['cambio','«Abrir» en Enlaces muestra el catálogo tal como lo ve el cliente (aunque el celular tenga sesión de asesor). Los asesores entran al modo vendedor desde «Soy asesor», al final del catálogo.'],
+  ['nuevo','Nuevo botón «Compartir» en cada enlace (WhatsApp u otra app) y, bajo el nombre de cada lista, para qué sirve y qué ciudades cubre.']]},
  {v:'2026.11.23',f:'27 de noviembre de 2026',t:'Marcas a tu medida, inventario y guía',items:[
   ['nuevo','Marcas: activa o desactiva cada marca para que salga (o no) en los catálogos, y elige qué marcas ve cada vendedor (Vendedores → Marcas).'],
   ['nuevo','Nueva sección «Inventario»: valor de la mercancía al costo y al Precio Distribuidor, utilidad potencial, estadísticas por marca, agotados, por agotarse y más vendidos.'],
@@ -1264,6 +1267,19 @@ function detallePedido(id,extra){
 
 /* ——— Enlaces ——— */
 function urlEnlace(k){return BASE_CAT+k}
+function urlCliente(k){return BASE_CAT+k+'&c=1'}     // «vista de cliente»: así lo ve quien recibe el enlace, aunque este celular tenga sesión de asesor
+function infoZona(l){
+  var z=ZONAS[l]||{},cs=(z.ciudades||[]),pu=(z.pueblos||[]),t=[];l=String(l);
+  if(l==='5')return 'Precio al detal · vale para todas las ciudades';
+  t.push(l==='1'?'Precio estándar de distribuidor':'Lista de precios por zona');
+  var lug=cs.concat(pu);t.push(lug.length?lug.slice(0,5).join(', ')+(lug.length>5?' y '+(lug.length-5)+' más':''):'sin ciudades definidas');
+  return t.join(' · ');
+}
+function compartirEnlace(k){
+  var url=urlEnlace(k);
+  if(navigator.share){navigator.share({title:'Catálogo Distrisander',text:'Hola 👋 Este es el catálogo de Distrisander Cosméticos:',url:url}).catch(function(){});return}
+  window.open('https://wa.me/?text='+encodeURIComponent('Hola 👋 Este es el catálogo de Distrisander Cosméticos: '+url),'_blank','noopener');
+}
 function cargarEnlaces(){return api('listarEnlaces',{}).then(function(r){if(r&&r.ok)S.enlaces=r.enlaces})}
 function vistaEnlaces(){
   $('#app').innerHTML='<h2>Enlaces de catálogo</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i></div>';
@@ -1274,8 +1290,8 @@ function vistaEnlaces(){
       var act=por[v].filter(function(e){return e.activo}).length;
       h+='<div class="card"><div class="cab"><div class="av2" aria-hidden="true">'+esc(iniciales(por[v][0].nombre))+'</div><div><b>'+esc(por[v][0].nombre)+'</b><div class="mut">'+por[v].length+(por[v].length===1?' enlace':' enlaces')+' · '+act+(act===1?' activo':' activos')+'</div></div></div>'+por[v].map(function(e){
         return '<div class="enl'+(e.activo?'':' off')+'"><div class="row"><span class="g"><b>'+esc(nl(e.lista))+'</b></span><span class="pill '+(e.activo?'o':'m')+'">'+(e.activo?'activo':'desactivado')+'</span></div>'
-          +'<div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
-          +'<button class="btn mini" type="button" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><a class="btn s mini" target="_blank" rel="noopener" href="'+esc(urlEnlace(e.clave))+'">'+iconoSvg('i-ext')+'Abrir</a>'
+          +'<div class="mut" style="margin:2px 0 0">'+esc(infoZona(e.lista))+'</div><div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
+          +'<button class="btn mini" type="button" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><button class="btn s mini" type="button" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-ext')+'Compartir</button><a class="btn s mini" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'">'+iconoSvg('i-ext')+'Abrir</a>'
           +'<button class="btn s mini" type="button" data-a="tog" data-v="'+esc(e.vendedor)+'" data-l="'+esc(e.lista)+'" data-on="'+(e.activo?1:0)+'">'+iconoSvg('i-power')+(e.activo?'Desactivar':'Activar')+'</button>'
           +'<button class="btn s mini" type="button" data-a="reg" data-v="'+esc(e.vendedor)+'" data-l="'+esc(e.lista)+'">'+iconoSvg('i-refresh')+'Regenerar</button></div></div>'}).join('')+'</div>';
     });
@@ -1285,6 +1301,7 @@ function vistaEnlaces(){
       var b=e.target.closest('button');if(!b)return;
       if(b.id==='nuevoE')return nuevoEnlace();
       if(b.dataset.a==='cop')return copiar(urlEnlace(b.dataset.k));
+      if(b.dataset.a==='sh')return compartirEnlace(b.dataset.k);
       if(b.dataset.a==='tog')return accionEnlace({vendedor:b.dataset.v,lista:b.dataset.l,activo:b.dataset.on!=='1'});
       if(b.dataset.a==='reg')return preguntar('¿Regenerar este enlace? El enlace anterior dejará de funcionar y tendrás que enviar el nuevo.',function(){accionEnlace({vendedor:b.dataset.v,lista:b.dataset.l,regenerar:true})});
     };
