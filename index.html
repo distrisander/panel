@@ -198,6 +198,18 @@ button[type=submit]:disabled::before,.btn.cargando::before{content:"";width:16px
 .ia-marcas input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold-d)}
 textarea.ia-prompt{min-height:300px;font:0.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#faf7ef;resize:vertical}
 .adj{display:grid;gap:10px;margin-top:6px}.adj-t{font-weight:700;font-size:0.875rem}
+/* Revisión de datos (dudas del listado de Factusol) */
+.rv-prog{display:grid;gap:8px}.rv-bar{height:10px;background:#e9e2d0;border-radius:99px;overflow:hidden}.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:99px;transition:width .4s var(--ease)}
+.hz{display:grid;gap:10px}.hz-t{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.hz-t b{font-size:1rem;line-height:1.3;flex:1 1 220px}
+.hz-o{font-size:0.8125rem;color:var(--mut)}.hz-o code{background:#f1ebdb;border-radius:8px;padding:2px 8px;color:var(--ink);font:500 0.8125rem ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+.hz p{margin:0}.hz-ops{display:grid;gap:8px}
+.hz-op{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line2);background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;min-height:48px;font:500 0.9375rem/1.3 var(--body);width:100%;cursor:pointer;transition:border-color .2s,background .2s}
+.hz-op:hover{border-color:var(--gold)}.hz-op .nro{flex:none;width:26px;height:26px;border-radius:50%;background:#f1ebdb;display:grid;place-items:center;font-weight:700;font-size:0.8125rem}
+.hz-op.sel{border-color:var(--ok);background:var(--ok-bg)}.hz-op.sel .nro{background:var(--ok);color:#fff}
+.hz-man{display:grid;gap:6px;border-top:1px dashed var(--line2);padding-top:10px}.hz-man label{display:grid;gap:6px;font-size:0.8125rem;color:var(--mut);font-weight:600}
+.hz-man .ctl{display:flex;gap:8px}.hz-man .ctl input{flex:1 1 auto}
+.hz-res{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ok-bg);border-radius:14px;padding:10px 14px;color:var(--ok);font-size:0.875rem}.hz-res b{color:var(--ink)}
+.hz.hecha{opacity:.92}
 .adj-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ped.st-APROBADO .av2{background:linear-gradient(135deg,#e6f4ea,#bfe0c8);color:#1f5230}
 .ped.st-RECHAZADO .av2,.ped.st-ANULADO .av2{background:linear-gradient(135deg,#f8e6e3,#ecc3bd);color:#7d2a21}
@@ -767,10 +779,10 @@ function salir(){api('cerrarSesion',{}).catch(function(){});S.token='';S.product
 
 /* ——— Estructura ——— */
 var MENU=[['pedidos','Pedidos','i-pedidos','Aprueba y sigue cada pedido','op'],['productos','Productos','i-productos','Catálogo, precios y existencias','op'],['stock','Stock','i-stock','Carga semanal y restock','op','admin'],
-  ['reportes','Reportes','i-reportes','Ventas por período, asesor y zona','an'],['precios','Precios','i-precios','Listado, margen o personalizado','cf'],['enlaces','Enlaces','i-enlaces','Un enlace por asesor y lista','cf'],['vendedores','Vendedores','i-vendedores','Asesores y su acceso','cf'],
+  ['reportes','Reportes','i-reportes','Ventas por período, asesor y zona','an'],['revision','Revisión de datos','i-note','Dudas del listado de Factusol','an'],['precios','Precios','i-precios','Listado, margen o personalizado','cf'],['enlaces','Enlaces','i-enlaces','Un enlace por asesor y lista','cf'],['vendedores','Vendedores','i-vendedores','Asesores y su acceso','cf'],
   ['marcas','Marcas y banners','i-marcas','Portada y marcas del catálogo','cf'],['ajustes','Ajustes','i-ajustes','Mínimo, descuentos, respaldo y PIN','cf'],['registro','Registro','i-registro','Movimientos y errores del sistema','cf']];
 var GRUPOS={op:'Operación',an:'Análisis',cf:'Configuración'};
-var SUBS={pedidos:'Aprueba, rechaza y sigue cada pedido que llega por los enlaces.',productos:'Catálogo, precios por lista y existencias.',stock:'Carga semanal de Factusol y restock de mercancía nueva.',reportes:'Ventas aprobadas por período, asesor, zona y producto.',precios:'Cómo se arma el precio de cada lista: por listado, por margen o personalizado.',enlaces:'Un enlace por asesor y lista de precios.',vendedores:'Asesores, su WhatsApp y su acceso.',marcas:'Banners de la portada y marcas del catálogo.',ajustes:'Pedido mínimo, descuentos, respaldo y tu PIN.',registro:'Quién cambió qué y cuándo, y todo lo que falló, para saber cómo actuar.'};
+var SUBS={revision:'Dudas del listado de Factusol: marcas, cajas, nombres, códigos, existencias y márgenes. Elige una de las 3 opciones o escribe la tuya.',pedidos:'Aprueba, rechaza y sigue cada pedido que llega por los enlaces.',productos:'Catálogo, precios por lista y existencias.',stock:'Carga semanal de Factusol y restock de mercancía nueva.',reportes:'Ventas aprobadas por período, asesor, zona y producto.',precios:'Cómo se arma el precio de cada lista: por listado, por margen o personalizado.',enlaces:'Un enlace por asesor y lista de precios.',vendedores:'Asesores, su WhatsApp y su acceso.',marcas:'Banners de la portada y marcas del catálogo.',ajustes:'Pedido mínimo, descuentos, respaldo y tu PIN.',registro:'Quién cambió qué y cuándo, y todo lo que falló, para saber cómo actuar.'};
 function iconoSvg(id){return '<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>'}
 function arrancar(){
   document.body.classList.remove('sin-sesion');
@@ -804,9 +816,17 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.18',SERVIDOR_MIN='2026.11.15';
+var VERSION_PANEL='2026.11.21',SERVIDOR_MIN='2026.11.17';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.21',f:'27 de noviembre de 2026',t:'Listas desde el precio de venta',items:[
+  ['nuevo','En Precios, cada lista (2 a 5) puede salir de la lista 1 (el precio de venta estándar de Factusol): sumándole un porcentaje o un valor en pesos, con redondeo. Si cambia la lista 1, las demás se recalculan solas y los precios que fijes a mano no se tocan.']]},
+ {v:'2026.11.20',f:'27 de noviembre de 2026',t:'Revisión de datos',items:[
+  ['nuevo','Nueva sección «Revisión de datos»: las dudas del listado de Factusol (marcas, cajas, nombres, códigos, existencias y márgenes), cada una con 3 opciones y un campo para escribir tu propia respuesta. Se ve el avance y se puede cambiar una respuesta cuando quieras.'],
+  ['nuevo','El administrador sube el archivo de dudas y baja las respuestas para armar el catálogo.']]},
+ {v:'2026.11.19',f:'27 de noviembre de 2026',t:'Un solo precio para todos',items:[
+  ['nuevo','Ajustes → Precio único: por decisión de Juan Carlos, este año todos los vendedores y Detal usan una sola lista de precios (la 1). Las listas y las zonas se siguen pudiendo ordenar y se vuelven a usar al apagarlo.'],
+  ['mejora','Precios por lista avisa cuando el precio único está encendido y cuál lista se usa.']]},
  {v:'2026.11.18',f:'27 de noviembre de 2026',t:'Banners con IA y logos de las marcas',items:[
   ['nuevo','Marcas y banners: botón «Prompt para banner con IA». Escribes el tema, eliges las marcas y el estilo, copias el prompt y descargas los logos para adjuntarlos a la IA (ChatGPT, Gemini…).'],
   ['nuevo','Cada marca tiene su campo para subir el logo (PNG, JPG o WEBP). Queda guardado en el Drive de Distrisander, en «04 Logos y marcas». Necesita el servidor 2026.11.15.']]},
@@ -932,7 +952,7 @@ document.addEventListener('click',function(e){
 });
 function vista(){
   if(!S.token)return;
-  ({pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
+  ({pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
 }
 function nombreVend(id){if(id==='detal')return 'Detal';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
 
@@ -1390,7 +1410,7 @@ function csvRegistro(){
 
 /* ——— Precios por lista: listado, margen o personalizado ——— */
 var PRC={modos:{},fijados:{},productos:0,conCosto:0,sinCosto:0};
-function textoModo(m){return m.modo==='margen'?'Por margen · '+m.margen+' % sobre '+(m.base==='venta'?'el precio de venta':'el costo')+' · redondeo a '+m.redondeo:'Por listado'}
+function textoModo(m){if(m.modo==='derivada')return 'Desde la lista 1 · '+(m.op==='suma'?(m.valor<0?'- ':'+ ')+'$'+Math.abs(m.valor).toLocaleString('es-CO'):(m.valor>0?'+ ':'- ')+Math.abs(m.valor)+' %')+' · redondeo a '+m.redondeo;return m.modo==='margen'?'Por margen · '+m.margen+' % sobre '+(m.base==='venta'?'el precio de venta':'el costo')+' · redondeo a '+m.redondeo:'Por listado'}
 function vistaPrecios(){
   $('#app').innerHTML='<h2>Precios por lista</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
   Promise.all([api('leerPrecios',{}),cargarZonas()]).then(function(a){
@@ -1399,13 +1419,16 @@ function vistaPrecios(){
   }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
 }
 function pintarPrecios(){
-  var h='<h2>Precios por lista</h2><p class="sub">Cada lista se maneja de la forma que prefieras. Puedes combinarlas: unas por listado y otras por margen.</p>'
+  var h='<h2>Precios por lista</h2>'
+    +(PRC.precioUnico?'<div class="warn" id="avPU"><b>Precio único encendido:</b> hoy todos (vendedores y Detal) ven los precios de la <b>lista '+PRC.listaUnica+'</b>. Las otras listas se pueden editar y quedan guardadas, pero no se usan hasta apagar el precio único en Ajustes.</div>':'')
+    +'<p class="sub">Cada lista se maneja de la forma que prefieras. Puedes combinarlas: unas por listado y otras por margen.</p>'
     +'<div class="formas"><div class="forma"><b>1 · Listado</b><span>Los precios los trae Juan Carlos (Excel) o se escriben uno por uno.</span></div>'
-    +'<div class="forma"><b>2 · Por margen</b><span>Cargas el costo de cada producto y el precio se calcula solo con tu margen.</span></div>'
-    +'<div class="forma"><b>3 · Personalizado</b><span>Cambias uno o varios precios de una lista sin tocar el resto.</span></div></div>';
+    +'<div class="forma"><b>2 · Desde la lista 1</b><span>La lista 1 es el precio de venta estándar; las otras salen de ella con un % o un valor en pesos.</span></div>'
+    +'<div class="forma"><b>3 · Por margen</b><span>Cargas el costo de cada producto y el precio se calcula solo con tu margen.</span></div>'
+    +'<div class="forma"><b>4 · Personalizado</b><span>Cambias uno o varios precios de una lista sin tocar el resto.</span></div></div>';
   [1,2,3,4,5].forEach(function(l){
     var m=PRC.modos[l]||{modo:'listado'},z=ZONAS[l]||{nombre:LISTAS[l]},fj=PRC.fijados[l]||0;
-    h+='<div class="card"><div class="row"><span class="g"><b>Lista '+l+' · '+esc(z.nombre)+'</b><div class="mut">'+esc(textoModo(m))+(fj?' · '+fj+(fj===1?' precio personalizado':' precios personalizados'):'')+'</div></span><span class="pill '+(m.modo==='margen'?'o':'n')+'">'+(m.modo==='margen'?'margen':'listado')+'</span></div>'
+    h+='<div class="card"><div class="row"><span class="g"><b>Lista '+l+' · '+esc(z.nombre)+'</b><div class="mut">'+esc(textoModo(m))+(fj?' · '+fj+(fj===1?' precio personalizado':' precios personalizados'):'')+'</div></span><span class="pill '+(m.modo==='margen'||m.modo==='derivada'?'o':'n')+'">'+(m.modo==='margen'?'margen':m.modo==='derivada'?'desde lista 1':'listado')+'</span></div>'
       +'<div class="acc" style="margin-top:10px"><button class="btn mini" type="button" data-a="forma" data-l="'+l+'">Cambiar forma</button><button class="btn s mini" type="button" data-a="pers" data-l="'+l+'">Precios personalizados</button><button class="btn s mini" type="button" data-a="pct" data-l="'+l+'">Subir o bajar %</button></div></div>';
   });
   h+='<div class="card"><b>Costos de los productos</b><div class="mut">'+PRC.conCosto+' de '+PRC.productos+' productos activos tienen costo'+(PRC.sinCosto?' ('+PRC.sinCosto+' sin costo: no se calculan por margen).':'.')+'</div>'
@@ -1421,21 +1444,25 @@ function pintarPrecios(){
   };
 }
 function formaPrecios(l){
-  var z=ZONAS[l]||{nombre:LISTAS[l]},m=PRC.modos[l]||{modo:'listado',base:'costo',margen:0,redondeo:100},F={modo:m.modo,base:m.base||'costo',margen:m.margen||'',redondeo:m.redondeo||100};
+  var z=ZONAS[l]||{nombre:LISTAS[l]},m=PRC.modos[l]||{modo:'listado',base:'costo',margen:0,redondeo:100},F={modo:m.modo,base:m.base||'costo',margen:m.margen||'',redondeo:m.redondeo||100,op:m.op||'pct',valor:m.valor||''};
   modal('<div class="row"><h2 class="g" style="margin:0">Forma de precios</h2><button class="btn s mini" id="cerrX" type="button">Cerrar</button></div><p class="mut">Lista '+l+' · <b>'+esc(z.nombre)+'</b>. Elige cómo se arman sus precios.</p>'
     +'<div id="fOpts"></div><div id="fRes" aria-live="polite"></div><div class="acciones"><button class="btn" id="fVer" type="button">Ver cómo quedaría</button><button class="btn ok" id="fAp" type="button" hidden>Aplicar</button><button class="btn s" id="fNo" type="button">Cancelar</button></div>');
   $('#fNo').onclick=cerrar;
   var reset=function(){$('#fAp').hidden=true;$('#fRes').innerHTML=''};
   var pintar=function(){
-    var mg=F.modo==='margen';
+    var mg=F.modo==='margen',dv=F.modo==='derivada',RD=function(){return [[1,'Sin redondeo'],[10,'10 pesos'],[50,'50 pesos'],[100,'100 pesos'],[500,'500 pesos'],[1000,'1.000 pesos']].map(function(x){return '<option value="'+x[0]+'"'+(F.redondeo===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')};
     $('#fOpts').innerHTML='<div class="opt" role="radio" tabindex="0" aria-checked="'+(F.modo==='listado')+'" data-m="listado"><b>1 · Listado de Juan Carlos</b><span class="mut">Los precios los trae Juan Carlos o los escribes tú. No se calcula nada.</span>'
         +(F.modo==='listado'?'<div class="mut" style="margin-top:6px">Para cargar un listado nuevo: Productos → «Importar Excel».</div>':'')+'</div>'
-      +'<div class="opt" role="radio" tabindex="0" aria-checked="'+mg+'" data-m="margen"><b>2 · Por margen</b><span class="mut">Precio = costo + tu margen. Se recalcula solo cuando cambia un costo.</span>'
+      +(l>1?'<div class="opt" role="radio" tabindex="0" aria-checked="'+dv+'" data-m="derivada"><b>2 · Desde la lista 1 (precio de venta)</b><span class="mut">Precio = lista 1 + un porcentaje o un valor en pesos. Se recalcula solo cuando cambia la lista 1.</span>'
+        +(dv?'<div class="campos"><div class="two"><label>Sumar<select id="fOp"><option value="pct"'+(F.op==='pct'?' selected':'')+'>un porcentaje (%)</option><option value="suma"'+(F.op==='suma'?' selected':'')+'>un valor en pesos ($)</option></select></label><label>'+(F.op==='suma'?'Valor en pesos':'Porcentaje %')+'<input id="fVl" inputmode="decimal" value="'+esc(F.valor)+'" placeholder="'+(F.op==='suma'?'Ej. 1000':'Ej. 5')+'" autocomplete="off"></label></div>'
+          +'<label style="margin-top:8px;display:grid;gap:4px">Redondear a<select id="fRd">'+RD()+'</select></label>'
+          +'<div class="mut" style="margin-top:6px">Se puede usar un número negativo para bajar (ej. -3 %). Los precios que fijes a mano no se tocan.</div></div>':'')+'</div>':'')
+      +'<div class="opt" role="radio" tabindex="0" aria-checked="'+mg+'" data-m="margen"><b>'+(l>1?'3':'2')+' · Por margen sobre el costo</b><span class="mut">Precio = costo + tu margen. Se recalcula solo cuando cambia un costo.</span>'
         +(mg?'<div class="campos"><div class="two"><label>Margen %<input id="fMg" inputmode="decimal" value="'+esc(F.margen)+'" placeholder="Ej. 30" autocomplete="off"></label><label>Redondear a<select id="fRd">'+[[1,'Sin redondeo'],[10,'10 pesos'],[50,'50 pesos'],[100,'100 pesos'],[500,'500 pesos'],[1000,'1.000 pesos']].map(function(x){return '<option value="'+x[0]+'"'+(F.redondeo===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>'
           +'<label style="margin-top:8px;display:grid;gap:4px">El margen es sobre<select id="fBs"><option value="costo"'+(F.base==='costo'?' selected':'')+'>el costo (costo × 1,30 para 30 %)</option><option value="venta"'+(F.base==='venta'?' selected':'')+'>el precio de venta (costo ÷ 0,70 para 30 %)</option></select></label>'
           +'<div class="mut" style="margin-top:6px">'+PRC.conCosto+' de '+PRC.productos+' productos tienen costo. Los que no, se quedan como están.</div></div>':'')+'</div>'
-      +'<div class="opt" role="button" tabindex="0" aria-checked="false" data-m="pers"><b>3 · Personalizado</b><span class="mut">Cambia uno o varios precios sin tocar el resto. Abre el editor.</span></div>';
-    $('#fVer').textContent=mg?'Ver cómo quedaría':'Guardar esta forma';$('#fVer').className='btn'+(mg?'':' ok');
+      +'<div class="opt" role="button" tabindex="0" aria-checked="false" data-m="pers"><b>'+(l>1?'4':'3')+' · Personalizado</b><span class="mut">Cambia uno o varios precios sin tocar el resto. Abre el editor.</span></div>';
+    $('#fVer').textContent=(mg||dv)?'Ver cómo quedaría':'Guardar esta forma';$('#fVer').className='btn'+((mg||dv)?'':' ok');
   };
   pintar();
   $('#fOpts').onclick=function(e){
@@ -1443,20 +1470,20 @@ function formaPrecios(l){
     if(o.dataset.m==='pers'){cerrar();setTimeout(function(){editorPrecios(l)},300);return}
     F.modo=o.dataset.m;reset();pintar();
   };
-  $('#fOpts').addEventListener('input',function(e){if(e.target.id==='fMg')F.margen=e.target.value;reset()});
-  $('#fOpts').addEventListener('change',function(e){if(e.target.id==='fRd')F.redondeo=Number(e.target.value);if(e.target.id==='fBs')F.base=e.target.value;reset()});
-  var datos=function(acc){return {lista:l,modo:F.modo,base:F.base,margen:F.margen,redondeo:F.redondeo,accion:acc}};
-  var terminar=function(r){PRC.modos[l]={modo:F.modo,base:F.base,margen:Number(F.margen)||0,redondeo:F.redondeo};S.productos=null;cerrar();toast(r.message);SON.ok();vistaPrecios()};
+  $('#fOpts').addEventListener('input',function(e){if(e.target.id==='fMg')F.margen=e.target.value;if(e.target.id==='fVl')F.valor=e.target.value;reset()});
+  $('#fOpts').addEventListener('change',function(e){if(e.target.id==='fRd')F.redondeo=Number(e.target.value);if(e.target.id==='fBs')F.base=e.target.value;if(e.target.id==='fOp'){F.op=e.target.value;F.valor='';pintar()}reset()});
+  var datos=function(acc){return {lista:l,modo:F.modo,base:F.base,margen:F.margen,redondeo:F.redondeo,op:F.op,valor:F.valor,accion:acc}};
+  var terminar=function(r){PRC.modos[l]={modo:F.modo,base:F.base,margen:Number(F.margen)||0,redondeo:F.redondeo,op:F.op,valor:Number(String(F.valor).replace(/[$\s.]/g,'').replace(',','.'))||0};S.productos=null;cerrar();toast(r.message);SON.ok();vistaPrecios()};
   $('#fVer').onclick=function(){
     if(F.modo==='listado'){var b=this;b.disabled=true;api('guardarFormaPrecios',datos('aplicar'),nuevaLlave()).then(function(r){b.disabled=false;if(!r||!r.ok){$('#fRes').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}terminar(r)});return}
     var b=this;b.disabled=true;reset();
     api('guardarFormaPrecios',datos('validar')).then(function(r){
       b.disabled=false;
       if(!r||!r.ok){$('#fRes').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo calcular')+'</div>';return}
-      var ej=r.ejemplos.map(function(x){return '<tr><td>'+esc(titulo(x.nombre))+'<div class="mut">'+esc(x.codigo)+' · costo '+cop(x.costo)+'</div></td><td class="r">'+cop(x.antes)+'</td><td class="r"><b>'+cop(x.despues)+'</b></td></tr>'}).join('');
-      $('#fRes').innerHTML='<div class="card"><b>'+r.cambian+(r.cambian===1?' precio cambia':' precios cambian')+'</b>'+(r.sinCosto?'<div class="mut">'+r.sinCosto+' productos sin costo se quedan como están.</div>':'')+(r.fijados?'<div class="mut">'+r.fijados+' precios personalizados no se tocan.</div>':'')
+      var ej=r.ejemplos.map(function(x){return '<tr><td>'+esc(titulo(x.nombre))+'<div class="mut">'+esc(x.codigo)+' · '+(x.base!=null?'lista 1 '+cop(x.base):'costo '+cop(x.costo))+'</div></td><td class="r">'+cop(x.antes)+'</td><td class="r"><b>'+cop(x.despues)+'</b></td></tr>'}).join('');
+      $('#fRes').innerHTML='<div class="card"><b>'+r.cambian+(r.cambian===1?' precio cambia':' precios cambian')+'</b>'+(r.sinCosto?'<div class="mut">'+r.sinCosto+' productos sin costo se quedan como están.</div>':'')+(r.sinBase?'<div class="mut">'+r.sinBase+' productos sin precio en la lista 1 se quedan como están.</div>':'')+(r.fijados?'<div class="mut">'+r.fijados+' precios personalizados no se tocan.</div>':'')
         +(ej?'<table><thead><tr><th>Producto</th><th class="r">Antes</th><th class="r">Después</th></tr></thead><tbody>'+ej+'</tbody></table>'+(r.cambian>r.ejemplos.length?'<div class="mut">…y '+(r.cambian-r.ejemplos.length)+' más.</div>':''):'')+'</div>';
-      var a=$('#fAp');a.hidden=false;a.textContent=r.cambian?'Aplicar margen ('+r.cambian+' precios)':'Guardar esta forma';
+      var a=$('#fAp');a.hidden=false;a.textContent=r.cambian?(F.modo==='derivada'?'Aplicar ':'Aplicar margen ')+'('+r.cambian+' precios)':'Guardar esta forma';
     }).catch(function(){b.disabled=false;$('#fRes').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
   $('#fAp').onclick=function(){
@@ -1642,7 +1669,11 @@ function vistaAjustes(){
     var adm=r.puedeCambiarMinimo,dis=adm?'':' disabled',soloAdm=adm?'':' Solo lo cambia el administrador.';
     var ctl=function(id,val,suf,extra){return '<div class="ctl"><input id="'+id+'" value="'+esc(val)+'" inputmode="numeric" maxlength="12" '+(extra||'')+' aria-label="Valor">'+(suf?'<span class="suf">'+suf+'</span>':'')+'<button class="btn" type="submit"'+(extra&&/disabled/.test(extra)?' disabled':'')+'>Guardar</button></div>'};
     var fila=function(form,tit,desc,id,val,suf){return '<form class="fila" id="'+form+'"><div class="g"><b>'+tit+'</b><div class="mut">'+desc+'</div></div><div class="ctl" style="margin:0"><input id="'+id+'" value="'+esc(val)+'" inputmode="numeric" maxlength="6" aria-label="'+tit+'"'+dis+'>'+(suf?'<span class="suf">'+suf+'</span>':'')+'<button class="btn mini" type="submit"'+dis+'>Guardar</button></div></form>'};
+    var pu=r.precio_unico,lu=r.lista_unica||1;
     $('#app').innerHTML='<h2>Ajustes</h2>'
+      +'<div class="card aj" id="cPU"><h3>Precio único</h3><div class="mut">Por decisión de Juan Carlos, este año <b>todos los vendedores y Detal usan un solo precio</b>. Las listas por zona siguen guardadas y se pueden ordenar desde el panel; cuando apagues el precio único, cada enlace vuelve a su lista y zona.</div>'
+        +'<div class="fila"><div class="g"><b>Precio único</b><div class="mut" id="puEst">'+(pu?'Encendido: todos ven los precios de la lista '+lu+'.':'Apagado: cada enlace usa los precios de su lista y zona.')+'</div></div><button class="btn mini'+(pu?' s':'')+'" id="puBtn" type="button">'+(pu?'Apagar':'Encender')+'</button></div>'
+        +'<form class="fila" id="fLU"><div class="g"><b>Lista que se usa como precio único</b><div class="mut">Los precios de esa lista son los que ve todo el mundo mientras esté encendido.</div></div><div class="ctl" style="margin:0"><select id="aLU" aria-label="Lista única">'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===lu?' selected':'')+'>Lista '+n+(n===5?' (Detal)':'')+'</option>'}).join('')+'</select><button class="btn" type="submit">Guardar</button></div></form></div>'
       +'<div class="card aj"><h3>Pedido mínimo</h3><div class="mut">En pesos. No se puede enviar un pedido por debajo.'+soloAdm+'</div><form id="fM">'+ctl('aMin',r.pedido_minimo,'COP',dis)+'</form></div>'
       +'<div class="card aj"><h3>WhatsApp de Detal</h3><div class="mut">Adonde llegan los pedidos del catálogo Detal (10 dígitos).</div><form id="fW">'+ctl('aWa',r.whatsapp_detal,'')+'</form></div>'
       +'<div class="card aj"><h3>Pocas unidades</h3><div class="mut">Con este número o menos se muestra «Quedan N» en el catálogo.'+soloAdm+'</div><form id="fU">'+ctl('aPoc',r.pocas_unidades,'unid.',dis)+'</form></div>'
@@ -1682,6 +1713,8 @@ function vistaAjustes(){
         else{marcar($(id));toast((x&&x.message)||'No se pudo guardar')}
       }).catch(function(){b.disabled=false;toast('No pudimos conectar')});
     }};
+    $('#puBtn').onclick=function(){var b=this;b.disabled=true;api('guardarAjuste',{clave:'precio_unico',valor:pu?0:1},nuevaLlave()).then(function(x){if(x&&x.ok){toast(pu?'Precio único apagado: cada enlace usa su lista':'Precio único encendido: todos usan la lista '+lu);vistaAjustes()}else{b.disabled=false;toast((x&&x.message)||'No se pudo cambiar')}}).catch(function(){b.disabled=false;toast('No pudimos conectar')})};
+    $('#fLU').onsubmit=guardar('lista_unica','#aLU');
     $('#fW').onsubmit=guardar('whatsapp_detal','#aWa');$('#fM').onsubmit=guardar('pedido_minimo','#aMin');$('#fU').onsubmit=guardar('pocas_unidades','#aPoc');$('#fDV').onsubmit=guardar('descuento_volumen_desde','#aDV');$('#fDP').onsubmit=guardar('descuento_volumen_pct','#aDP');$('#fPP').onsubmit=guardar('descuento_pronto_pago_kerasolis_pct','#aPP');
     $('#fC').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('button[type=submit]');b.disabled=true;api('cambiarPin',{actual:$('#cA').value,nuevo:$('#cN').value},nuevaLlave()).then(function(x){b.disabled=false;toast((x&&x.message)||'No se pudo');if(x&&x.ok){$('#cA').value='';$('#cN').value=''}else marcar($('#cA'))}).catch(function(){b.disabled=false;toast('No pudimos conectar')})};
     api('estadoRespaldo',{}).then(function(d){
@@ -2252,6 +2285,97 @@ function bannerIA(){
   $('#iaAdj').onclick=function(e){var b=e.target.closest('[data-sub]');if(b){cerrar();formMarca(b.dataset.sub)}};
   $('#iaCop').onclick=function(){copiar($('#iaTxt').value)};
   pintar();
+}
+
+/* ——— Revisión de datos: dudas del listado de Factusol con 3 opciones + entrada manual (servidor 2026.11.16+) ——— */
+var REV={lista:[],resumen:{total:0,resueltos:0,pendientes:0,porTipo:{}},filtro:'PENDIENTE',grupo:'',puedeCargar:false};
+var REV_TIPOS={marca:'Marca',caja:'Caja',stock_caja:'Caja',presentacion:'Presentación',codigo:'Código',ortografia:'Ortografía',nombre:'Nombre',duplicado:'Nombre repetido',tono:'Tono',existencias:'Existencias',margen:'Margen'};
+var REV_GRUPOS=[['marca','Marcas',['marca']],['caja','Cajas y presentaciones',['caja','stock_caja','presentacion']],['codigo','Códigos',['codigo']],['orto','Nombres y ortografía',['ortografia','nombre','duplicado']],['tono','Tonos',['tono']],['stock','Existencias',['existencias']],['margen','Márgenes',['margen']]];
+function revGrupoDe(t){for(var i=0;i<REV_GRUPOS.length;i++)if(REV_GRUPOS[i][2].indexOf(t)>=0)return REV_GRUPOS[i][0];return 'otros'}
+function vistaRevision(){
+  $('#app').innerHTML='<h2>Revisión de datos</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
+  api('listarHallazgos',{}).then(function(r){
+    if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudieron leer las dudas.')+'</div>';return}
+    REV.lista=r.hallazgos;REV.resumen=r.resumen;REV.puedeCargar=r.puedeCargar;pintarRevision();
+  }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
+}
+function revResumen(){var res=0;REV.lista.forEach(function(h){if(h.estado==='RESUELTO')res++});REV.resumen={total:REV.lista.length,resueltos:res,pendientes:REV.lista.length-res}}
+function pintarRevision(){
+  revResumen();
+  var R=REV.resumen,pct=R.total?Math.round(R.resueltos*100/R.total):0;
+  var h='<h2>Revisión de datos</h2><p class="sub">Dudas del listado de Factusol. Elige una de las 3 opciones o escribe tu respuesta; no cambia nada en Factusol: queda guardada para armar el catálogo.</p>';
+  if(!REV.lista.length){
+    $('#app').innerHTML=h+vacio('i-note','Todavía no hay dudas cargadas',REV.puedeCargar?'Sube el archivo de dudas (hallazgos.json) para empezar.':'El administrador debe subir el archivo de dudas.')
+      +(REV.puedeCargar?'<div class="acciones" style="position:static;background:none;padding:6px 0"><button class="btn" id="rvCarga" type="button">Subir archivo de dudas</button><input type="file" id="rvFile" accept=".json,application/json" hidden></div>':'');
+    var bc=$('#rvCarga');if(bc)revEnganchar();return;
+  }
+  h+='<div class="card rv-prog" id="rvProg"><div class="estado-linea"><b>'+R.resueltos+' de '+R.total+' dudas resueltas</b><span class="pill '+(R.pendientes?'w':'o')+'">'+(R.pendientes?R.pendientes+' pendientes':'Todo resuelto')+'</span></div><div class="rv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div></div>';
+  // filtros
+  var cuenta=function(g,solo){return REV.lista.filter(function(x){return (!g||revGrupoDe(x.tipo)===g)&&(!solo||x.estado!=='RESUELTO')}).length};
+  h+='<div class="chips" role="group" aria-label="Tipo de duda"><button class="chip'+(REV.grupo===''?' on':'')+'" data-g="">Todas · '+cuenta('',true)+'</button>'
+    +REV_GRUPOS.map(function(g){var n=cuenta(g[0],true),t=cuenta(g[0],false);return t?'<button class="chip'+(REV.grupo===g[0]?' on':'')+'" data-g="'+g[0]+'">'+g[1]+' · '+n+'</button>':''}).join('')+'</div>';
+  h+='<div class="chips" role="group" aria-label="Estado">'+[['PENDIENTE','Pendientes'],['RESUELTO','Resueltas'],['TODAS','Todas']].map(function(f){return '<button class="chip'+(REV.filtro===f[0]?' on':'')+'" data-e="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>';
+  var vis=REV.lista.filter(function(x){return (!REV.grupo||revGrupoDe(x.tipo)===REV.grupo)&&(REV.filtro==='TODAS'||(REV.filtro==='RESUELTO')===(x.estado==='RESUELTO'))});
+  h+=vis.length?vis.map(revTarjeta).join(''):vacio('i-note',REV.filtro==='PENDIENTE'?'No quedan dudas pendientes aquí':'Nada para mostrar','Cambia el filtro para ver otras.');
+  if(REV.puedeCargar)h+='<div class="card aj"><h3>Herramientas del administrador</h3><div class="mut">Subir el archivo de dudas y bajar las respuestas para armar el catálogo.</div><div class="acciones" style="position:static;background:none;padding:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" id="rvCarga" type="button">Subir archivo de dudas</button><button class="btn s" id="rvBaja" type="button">Descargar respuestas</button><input type="file" id="rvFile" accept=".json,application/json" hidden></div></div>';
+  $('#app').innerHTML=h;
+  revEnganchar();
+}
+function revTarjeta(x){
+  var hecha=x.estado==='RESUELTO',tipo=REV_TIPOS[x.tipo]||x.tipo;
+  var ops=x.opciones.map(function(o){return '<button type="button" class="hz-op'+(hecha&&x.eleccion===o.id?' sel':'')+'" data-o="'+esc(o.id)+'" aria-pressed="'+(hecha&&x.eleccion===o.id?'true':'false')+'"><span class="nro">'+esc(o.id)+'</span><span>'+esc(o.texto)+'</span></button>'}).join('');
+  var man=x.manual||{etiqueta:'Escríbelo tú',tipo:'texto'};
+  return '<article class="card hz'+(hecha?' hecha':'')+'" data-h="'+esc(x.id)+'">'
+    +'<div class="hz-t"><span class="pill n">'+esc(tipo)+'</span><b>'+esc(x.titulo)+'</b></div>'
+    +(x.original?'<div class="hz-o">Así viene en Factusol: <code>'+esc(x.original)+'</code></div>':'')
+    +'<p>'+esc(x.detalle)+'</p>'
+    +(hecha?'<div class="hz-res"><span><b>Respondida:</b> '+esc(x.texto)+(x.eleccion==='manual'?' <span class="mut">(tu respuesta)</span>':'')+'</span><span class="mut">'+esc(x.quien)+' · '+esc(x.fecha)+'</span><button class="btn s mini" type="button" data-o="reabrir">Cambiar</button></div>'
+      :'<div class="hz-ops" role="group" aria-label="Opciones">'+ops+'</div><div class="hz-man"><label>O escribe tu respuesta: '+esc(man.etiqueta)+'<span class="ctl"><input type="text" class="hzTxt" maxlength="200" '+(man.tipo==='numero'?'inputmode="numeric" ':'')+'placeholder="'+esc(man.tipo==='numero'?'Un número':'Tu respuesta')+'" aria-label="'+esc(man.etiqueta)+'"><button class="btn mini" type="button" data-o="manual">Guardar</button></span></label><div class="hzErr" role="alert"></div></div>')
+    +'</article>';
+}
+function revEnganchar(){
+  var app=$('#app');
+  app.onclick=function(e){
+    var ch=e.target.closest('.chip');
+    if(ch){if(ch.dataset.g!==undefined)REV.grupo=ch.dataset.g;else if(ch.dataset.e)REV.filtro=ch.dataset.e;pintarRevision();return}
+    if(e.target.closest('#rvCarga')){$('#rvFile').click();return}
+    if(e.target.closest('#rvBaja')){revDescargar();return}
+    var b=e.target.closest('[data-o]'),card=e.target.closest('.hz');
+    if(b&&card)revResponder(card,b.dataset.o);
+  };
+  app.onkeydown=function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('hzTxt')){e.preventDefault();var card=e.target.closest('.hz');if(card)revResponder(card,'manual')}};
+  var f=$('#rvFile');if(f)f.onchange=function(){var a=this.files&&this.files[0];this.value='';if(a)revCargarArchivo(a)};
+}
+function revResponder(card,el){
+  var id=card.dataset.h,datos={id:id,eleccion:el},err=card.querySelector('.hzErr');
+  if(el==='manual'){var t=card.querySelector('.hzTxt');datos.texto=t?t.value:'';if(!String(datos.texto).trim()){if(err)err.innerHTML='<div class="err">Escribe tu respuesta.</div>';if(t)marcar(t);return}}
+  card.querySelectorAll('button').forEach(function(b){b.disabled=true});
+  api('resolverHallazgo',datos,nuevaLlave()).then(function(r){
+    if(!r||!r.ok){card.querySelectorAll('button').forEach(function(b){b.disabled=false});if(err)err.innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';var t=card.querySelector('.hzTxt');if(r&&r.campo==='texto'&&t)marcar(t);return}
+    var i=REV.lista.map(function(x){return x.id}).indexOf(id);if(i>=0)REV.lista[i]=r.hallazgo;
+    toast(r.message);pintarRevision();
+  }).catch(function(){card.querySelectorAll('button').forEach(function(b){b.disabled=false});if(err)err.innerHTML='<div class="err">No pudimos conectar.</div>'});
+}
+function revCargarArchivo(file){
+  if(file.size>2*1024*1024)return toast('El archivo es muy grande (máximo 2 MB).');
+  var fr=new FileReader();
+  fr.onerror=function(){toast('No se pudo leer el archivo.')};
+  fr.onload=function(){
+    var lista;try{lista=JSON.parse(fr.result)}catch(e){return toast('El archivo no es un JSON válido.')}
+    if(!Array.isArray(lista)||!lista.length)return toast('El archivo no trae dudas.');
+    api('cargarHallazgos',{hallazgos:lista},nuevaLlave()).then(function(r){
+      if(!r||!r.ok)return toast((r&&r.message)||'No se pudieron cargar.');
+      toast(r.message);vistaRevision();
+    }).catch(function(){toast('No pudimos conectar.')});
+  };
+  fr.readAsText(file);
+}
+function revDescargar(){
+  var out=REV.lista.filter(function(x){return x.estado==='RESUELTO'}).map(function(x){return {id:x.id,tipo:x.tipo,codigo:x.codigo,eleccion:x.eleccion,valor:x.valor,texto:x.texto,quien:x.quien,fecha:x.fecha}});
+  if(!out.length)return toast('Todavía no hay respuestas.');
+  var b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download='respuestas-revision-de-datos.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  toast(out.length+' respuestas descargadas');
 }
 
 /* ——— Inicio ——— */
