@@ -199,6 +199,11 @@ button[type=submit]:disabled::before,.btn.cargando::before{content:"";width:16px
 textarea.ia-prompt{min-height:300px;font:0.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#faf7ef;resize:vertical}
 .adj{display:grid;gap:10px;margin-top:6px}.adj-t{font-weight:700;font-size:0.875rem}
 /* Revisión de datos (dudas del listado de Factusol) */
+.inv-marca{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.inv-marca:first-of-type{border-top:0}
+.inv-marca .fila{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.inv-marca .fila b{min-width:0;overflow-wrap:anywhere}
+.inv-det summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}.inv-det ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.inv-det li{display:flex;justify-content:space-between;gap:10px;font-size:0.875rem;border-top:1px solid var(--line);padding-top:6px}.inv-det li span{min-width:0;overflow-wrap:anywhere}.inv-det li em{font-style:normal;color:var(--mut);white-space:nowrap}
+.mv-lista{display:grid;gap:8px;margin:8px 0}.mv-lista label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;min-height:46px}.mv-lista input{width:auto;min-height:0}
 .rv-prog{display:grid;gap:8px}.rv-bar{height:10px;background:#e9e2d0;border-radius:99px;overflow:hidden}.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:99px;transition:width .4s var(--ease)}
 .hz{display:grid;gap:10px}.hz-t{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.hz-t b{font-size:1rem;line-height:1.3;flex:1 1 220px}
 .hz-o{font-size:0.8125rem;color:var(--mut)}.hz-o code{background:#f1ebdb;border-radius:8px;padding:2px 8px;color:var(--ink);font:500 0.8125rem ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
@@ -780,10 +785,10 @@ function salir(){api('cerrarSesion',{}).catch(function(){});S.token='';S.product
 
 /* ——— Estructura ——— */
 var MENU=[['pedidos','Pedidos','i-pedidos','Aprueba y sigue cada pedido','op'],['productos','Productos','i-productos','Catálogo, precios y existencias','op'],['stock','Stock','i-stock','Carga semanal y restock','op','admin'],
-  ['reportes','Reportes','i-reportes','Ventas por período, asesor y zona','an'],['revision','Revisión de datos','i-note','Dudas del listado de Factusol','an'],['precios','Precios','i-precios','Listado, margen o personalizado','cf'],['enlaces','Enlaces','i-enlaces','Un enlace por asesor y lista','cf'],['vendedores','Vendedores','i-vendedores','Asesores y su acceso','cf'],
+  ['inventario','Inventario','i-stock','Estadísticas de tu inventario','an'],['reportes','Reportes','i-reportes','Ventas por período, asesor y zona','an'],['revision','Revisión de datos','i-note','Dudas del listado de Factusol','an'],['precios','Precios','i-precios','Listado, margen o personalizado','cf'],['enlaces','Enlaces','i-enlaces','Un enlace por asesor y lista','cf'],['vendedores','Vendedores','i-vendedores','Asesores y su acceso','cf'],
   ['marcas','Marcas y banners','i-marcas','Portada y marcas del catálogo','cf'],['ajustes','Ajustes','i-ajustes','Mínimo, descuentos, respaldo y PIN','cf'],['registro','Registro','i-registro','Movimientos y errores del sistema','cf']];
 var GRUPOS={op:'Operación',an:'Análisis',cf:'Configuración'};
-var SUBS={revision:'Dudas del listado de Factusol: marcas, cajas, nombres, códigos, existencias y márgenes. Elige una de las 3 opciones o escribe la tuya.',pedidos:'Aprueba, rechaza y sigue cada pedido que llega por los enlaces.',productos:'Catálogo, precios por lista y existencias.',stock:'Carga semanal de Factusol y restock de mercancía nueva.',reportes:'Ventas aprobadas por período, asesor, zona y producto.',precios:'Cómo se arma el precio de cada lista: por listado, por margen o personalizado.',enlaces:'Un enlace por asesor y lista de precios.',vendedores:'Asesores, su WhatsApp y su acceso.',marcas:'Banners de la portada y marcas del catálogo.',ajustes:'Pedido mínimo, descuentos, respaldo y tu PIN.',registro:'Quién cambió qué y cuándo, y todo lo que falló, para saber cómo actuar.'};
+var SUBS={inventario:'Cuánto vale lo que tienes en bodega, qué marcas pesan más y qué se agotó o se está acabando.',revision:'Dudas del listado de Factusol: marcas, cajas, nombres, códigos, existencias y márgenes. Elige una de las 3 opciones o escribe la tuya.',pedidos:'Aprueba, rechaza y sigue cada pedido que llega por los enlaces.',productos:'Catálogo, precios por lista y existencias.',stock:'Carga semanal de Factusol y restock de mercancía nueva.',reportes:'Ventas aprobadas por período, asesor, zona y producto.',precios:'Cómo se arma el precio de cada lista: por listado, por margen o personalizado.',enlaces:'Un enlace por asesor y lista de precios.',vendedores:'Asesores, su WhatsApp y su acceso.',marcas:'Banners de la portada y marcas del catálogo.',ajustes:'Pedido mínimo, descuentos, respaldo y tu PIN.',registro:'Quién cambió qué y cuándo, y todo lo que falló, para saber cómo actuar.'};
 function iconoSvg(id){return '<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>'}
 function arrancar(){
   document.body.classList.remove('sin-sesion');
@@ -817,9 +822,13 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.22',SERVIDOR_MIN='2026.11.18';
+var VERSION_PANEL='2026.11.23',SERVIDOR_MIN='2026.11.19';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.11.23',f:'27 de noviembre de 2026',t:'Marcas a tu medida, inventario y guía',items:[
+  ['nuevo','Marcas: activa o desactiva cada marca para que salga (o no) en los catálogos, y elige qué marcas ve cada vendedor (Vendedores → Marcas).'],
+  ['nuevo','Nueva sección «Inventario»: valor de la mercancía al costo y al Precio Distribuidor, utilidad potencial, estadísticas por marca, agotados, por agotarse y más vendidos.'],
+  ['nuevo','La guía de bienvenida ahora explica para qué sirve cada sección del menú. Se puede repetir desde Ajustes.']]},
  {v:'2026.11.22',f:'27 de noviembre de 2026',t:'Precio Distribuidor, Precio Detal y listas a tu medida',items:[
   ['cambio','La lista 1 ahora se llama «Precio Distribuidor» (el «Venta» de Factusol) y la lista 5 «Precio Detal». Las otras tres pasan a ser «Lista 1», «Lista 2» y «Lista 3», para la zonificación.'],
   ['nuevo','Puedes agregar y quitar listas de precios (en Precios y en Ajustes → Editar listas). Cada una se arma por listado, desde el Precio Distribuidor (+ % o + $), por margen o personalizada, y se asigna a los vendedores en Enlaces.'],
@@ -957,7 +966,7 @@ document.addEventListener('click',function(e){
 });
 function vista(){
   if(!S.token)return;
-  ({pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
+  ({pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,inventario:vistaInventario,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
 }
 function nombreVend(id){if(id==='detal')return 'Detal';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
 
@@ -1028,14 +1037,32 @@ var TOUR={i:0,pasos:[]};
 function visibleEl(sels){for(var i=0;i<sels.length;i++){var l=document.querySelectorAll(sels[i]);for(var j=0;j<l.length;j++){var r=l[j].getBoundingClientRect();if(r.width>0&&r.height>0)return l[j]}}return null}
 function recorrido(){
   if(!S.token)return;
+  var paso=function(k,t,x){return {t:t,x:x,sel:['#tabs [data-t="'+k+'"]','#bar [data-t="'+k+'"]','#bar [data-mas]']}};
+  var pasos={
+    pedidos:paso('pedidos','Pedidos','Aquí llegan los pedidos que hacen tus clientes desde el enlace de cada vendedor. Los revisas y los apruebas o rechazas; solo al aprobar baja el stock.'),
+    productos:paso('productos','Productos','Todo tu catálogo: el precio de cada lista, las existencias y los datos que faltan. Toca un producto para editarlo.'),
+    stock:paso('stock','Stock','Cada lunes subes aquí el Excel de Factusol con las existencias. «Restock» suma mercancía nueva entre un lunes y otro.'),
+    inventario:paso('inventario','Inventario','Cuánto vale lo que tienes en bodega, qué marcas pesan más, qué se agotó y qué se está acabando.'),
+    reportes:paso('reportes','Reportes','Ventas por período, por vendedor, por zona y por producto, para ver cómo va el negocio.'),
+    revision:paso('revision','Revisión de datos','Dudas que salieron del listado de Factusol (existencias muy altas, márgenes altos, códigos por corregir). Respóndelas poco a poco: eliges una de 3 opciones o escribes la tuya.'),
+    precios:paso('precios','Precios','Cómo se arman los precios: el Precio Distribuidor (el de Factusol), el Precio Detal y las listas por zona. Se calculan con un % o un valor en pesos, o los editas a mano.'),
+    enlaces:paso('enlaces','Enlaces','Cada vendedor tiene su enlace para mandar a sus clientes. Aquí lo copias, lo desactivas o creas uno nuevo.'),
+    vendedores:paso('vendedores','Vendedores','Tus asesores: su WhatsApp, su PIN, su meta mensual y qué marcas puede ver cada uno.'),
+    marcas:paso('marcas','Marcas y banners','Activa o desactiva marcas para que salgan o no en los catálogos, y arma los banners de la portada.'),
+    ajustes:paso('ajustes','Ajustes','Pedido mínimo, descuentos, precio único, zonas, respaldos y tu PIN. Aquí también puedes volver a ver esta guía.'),
+    registro:paso('registro','Registro','Quién cambió qué y cuándo, y los errores del sistema, para saber cómo actuar.')
+  };
   TOUR.pasos=[
-    {t:'Bienvenido al panel',x:'Te muestro lo esencial en menos de un minuto. Puedes salir cuando quieras.'},
-    {t:'Las secciones',x:'Aquí cambias de sección. En «Pedidos» llegan los pedidos nuevos y los apruebas.',sel:['#tabs','#bar']},
+    {t:'Bienvenido al panel',x:'Desde aquí manejas el catálogo de Distrisander: pedidos, productos, precios, vendedores e inventario. Te muestro para qué sirve cada sección; son menos de dos minutos y puedes salir cuando quieras.'},
+    {t:'El menú',x:'Estas son las secciones, agrupadas en Operación (el día a día), Análisis (los números) y Configuración (cómo funciona todo). En el celular, las demás están en «Más».',sel:['#tabs','#bar']}
+  ];
+  menuVisible().forEach(function(m){if(pasos[m[0]])TOUR.pasos.push(pasos[m[0]])});
+  TOUR.pasos.push(
     {t:'Estado del panel',x:'Te dice si todo está al día, actualizando o sin conexión. Tócala para actualizar.',sel:['.estado','.js-act']},
     {t:'Buscar en todo',x:'Escribe un negocio, un número de pedido o un producto. También con Ctrl + K.',sel:['.js-busca']},
     {t:'Novedades',x:'Aquí ves qué cambió en el panel cada vez que se actualiza.',sel:['.js-nov']},
-    {t:'Listo',x:'Con «?» abres la ayuda y los atajos. También puedes repetir este recorrido desde Ajustes.'}
-  ];
+    {t:'Listo para empezar',x:'Te recomiendo empezar por «Revisión de datos» para responder las dudas pendientes y por «Precios» para definir el Precio Detal. Con «?» abres la ayuda, y esta guía se repite desde Ajustes.'}
+  );
   TOUR.i=0;$('#tour').hidden=false;document.body.style.overflow='hidden';pasoTour();
 }
 function pasoTour(){
@@ -1284,11 +1311,37 @@ function vistaVendedores(){
         +(v.tienePin?'<span class="chipinfo o">'+iconoSvg('i-lock')+'Tiene PIN</span>':'<span class="chipinfo m">'+iconoSvg('i-lock')+'Sin PIN</span>')
         +(v.zona?'<span class="chipinfo">'+iconoSvg('i-pin')+esc(v.zona)+'</span>':'')
         +(v.meta?'<span class="chipinfo o">'+iconoSvg('i-percent')+'Meta '+cop(v.meta)+'</span>':'<span class="chipinfo m">'+iconoSvg('i-percent')+'Sin meta</span>')
+        +'<span class="chipinfo'+((v.marcas||[]).length?'':' o')+'">'+iconoSvg('i-marcas')+((v.marcas||[]).length?'Ve '+v.marcas.length+((v.marcas||[]).length===1?' marca':' marcas'):'Ve todas las marcas')+'</span>'
         +(v.activo?'':'<span class="chipinfo m">Inactivo</span>')+'</div></div>'
-        +'<div class="acc"><button class="btn s mini" type="button" data-a="ed" data-id="'+esc(v.id)+'">'+iconoSvg('i-edit')+'Editar</button><button class="btn s mini" type="button" data-a="pin" data-id="'+esc(v.id)+'">'+iconoSvg('i-key')+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button><button class="btn s mini" type="button" data-a="wa" data-id="'+esc(v.id)+'">'+iconoSvg('i-chat')+'Enviar su perfil</button></div></div>'}).join('');
+        +'<div class="acc"><button class="btn s mini" type="button" data-a="mar" data-id="'+esc(v.id)+'">'+iconoSvg('i-marcas')+'Marcas</button><button class="btn s mini" type="button" data-a="ed" data-id="'+esc(v.id)+'">'+iconoSvg('i-edit')+'Editar</button><button class="btn s mini" type="button" data-a="pin" data-id="'+esc(v.id)+'">'+iconoSvg('i-key')+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button><button class="btn s mini" type="button" data-a="wa" data-id="'+esc(v.id)+'">'+iconoSvg('i-chat')+'Enviar su perfil</button></div></div>'}).join('');
     $('#app').innerHTML=h;
-    $('#app').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='nuevoV')return formVendedor();if(b.dataset.a==='ed')return formVendedor(b.dataset.id);if(b.dataset.a==='pin')return formPin(b.dataset.id);if(b.dataset.a==='wa')return perfilVendedor(b.dataset.id)};
+    $('#app').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='nuevoV')return formVendedor();if(b.dataset.a==='ed')return formVendedor(b.dataset.id);if(b.dataset.a==='mar')return marcasVendedor(b.dataset.id);if(b.dataset.a==='pin')return formPin(b.dataset.id);if(b.dataset.a==='wa')return perfilVendedor(b.dataset.id)};
   });
+}
+function marcasVendedor(id){
+  var v=S.vendedores.filter(function(x){return x.id===id})[0];if(!v)return;
+  api('listarMarcasBanners',{}).then(function(r){
+    if(!r||!r.ok){toast((r&&r.message)||'No se pudieron leer las marcas');return}
+    var sel={},todas=!(v.marcas||[]).length;(v.marcas||[]).forEach(function(m){sel[m.toLowerCase()]=1});
+    var ms=r.marcas;
+    modal('<div class="row"><h2 class="g" style="margin:0">Marcas de '+esc(v.nombre)+'</h2><button class="btn s mini" id="cerr" type="button">Cerrar</button></div>'
+      +'<p class="mut">Elige qué marcas ve y puede vender este vendedor en su catálogo. Una marca desactivada no la ve nadie (se activa en Marcas y banners).</p>'
+      +'<div class="mv-lista"><label><input type="checkbox" id="mvTodas"'+(todas?' checked':'')+'><span><b>Todas las marcas activas</b> (lo normal)</span></label>'
+      +ms.map(function(m,i){var off=m.activa===false;return '<label><input type="checkbox" class="mvM" data-m="'+esc(m.marca)+'"'+((sel[m.marca.toLowerCase()]&&!todas)?' checked':'')+(todas||off?' disabled':'')+'><span>'+esc(m.marca)+(off?' <span class="pill m">desactivada</span>':'')+'</span></label>'}).join('')+'</div>'
+      +'<div id="mvErr" role="alert"></div><div class="row"><button class="btn" id="mvOk" type="button">Guardar</button><button class="btn s" id="mvNo" type="button">Cancelar</button></div>');
+    $('#cerr').onclick=cerrar;$('#mvNo').onclick=cerrar;
+    $('#mvTodas').onchange=function(){var on=this.checked;document.querySelectorAll('.mvM').forEach(function(x){var off=ms.filter(function(m){return m.marca===x.dataset.m})[0].activa===false;x.disabled=on||off;if(on)x.checked=false})};
+    $('#mvOk').onclick=function(){
+      var b=this,todasOn=$('#mvTodas').checked,lista=[];document.querySelectorAll('.mvM').forEach(function(x){if(x.checked)lista.push(x.dataset.m)});
+      if(!todasOn&&!lista.length){$('#mvErr').innerHTML='<div class="err">Elige al menos una marca, o deja «Todas las marcas activas».</div>';return}
+      b.disabled=true;
+      api('guardarMarcasVendedor',{vendedor:id,marcas:todasOn?[]:lista},nuevaLlave()).then(function(x){
+        b.disabled=false;
+        if(!x||!x.ok){$('#mvErr').innerHTML='<div class="err">'+esc((x&&x.message)||'No se pudo guardar')+'</div>';SON.error();return}
+        v.marcas=x.marcas;cerrar();toast(x.message);SON.ok();vistaVendedores();
+      }).catch(function(){b.disabled=false;$('#mvErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
+    };
+  }).catch(function(){toast('No pudimos conectar')});
 }
 function formVendedor(id){
   var v=id?S.vendedores.filter(function(x){return x.id===id})[0]:{id:'',nombre:'',whatsapp:'',zona:'',activo:true,meta:0};
@@ -2148,17 +2201,26 @@ function pintarMarcas(){
   h+=MB.banners.length?MB.banners.map(function(b){
     return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta"><span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>'+esc(b.imagen)+'</span>':'')+'</div></div>'
       +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay banners','Crea el primero con «Nuevo banner».');
-  h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+(MB.puedeMarcas?'':'<p class="mut">Solo el administrador cambia las marcas.</p>');
+  h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+'<p class="mut">Con «Activa» la marca sale en los catálogos. «Desactivada» la oculta en todos (los productos no se borran). Qué marcas ve cada vendedor se elige en Vendedores → «Marcas».'+(MB.puedeMarcas?'':' Solo el administrador crea marcas y cambia logos.')+'</p>';
   h+=MB.marcas.map(function(m){
-    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr)"><div class="av2'+(m.logoDatos?' conlogo':'')+'" aria-hidden="true">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logoDatos?'<span>con logo</span>':(m.logo&&!/^drive:/.test(m.logo)?'<span>logo '+esc(m.logo)+'</span>':'<span>sin logo</span>'))+'</div></div></div>'}).join('');
+    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="av2'+(m.logoDatos?' conlogo':'')+'" aria-hidden="true">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logoDatos?'<span>con logo</span>':(m.logo&&!/^drive:/.test(m.logo)?'<span>logo '+esc(m.logo)+'</span>':'<span>sin logo</span>'))+'</div></div><div class="acc"><button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
   $('#app').innerHTML=h;
   $('#app').onclick=function(e){
     if(e.target.closest('#nuevoB'))return formBanner();
     if(e.target.closest('#bannerIA'))return bannerIA();
     if(e.target.closest('#nuevaM'))return formMarca();
+    var ac=e.target.closest('[data-act]');if(ac)return alternarMarca(ac);
     var b=e.target.closest('[data-b]');if(b)return formBanner(Number(b.dataset.b));
     var m=e.target.closest('[data-m]');if(m&&MB.puedeMarcas)formMarca(m.dataset.m);
   };
+}
+function alternarMarca(btn){
+  var nombre=btn.dataset.act,m=MB.marcas.filter(function(x){return x.marca===nombre})[0];if(!m)return;
+  var nueva=m.activa===false;btn.disabled=true;
+  api('activarMarca',{marca:nombre,activa:nueva},nuevaLlave()).then(function(r){
+    if(!r||!r.ok){btn.disabled=false;toast((r&&r.message)||'No se pudo cambiar');SON.error();return}
+    m.activa=r.activa;toast(r.message);SON.ok();pintarMarcas();
+  }).catch(function(){btn.disabled=false;toast('No pudimos conectar')});
 }
 function formBanner(orden){
   var nuevo=orden===undefined,b=nuevo?{orden:0,titulo:'',imagen:'',desde:'',hasta:'',activo:true}:MB.banners.filter(function(x){return x.orden===orden})[0];
@@ -2422,6 +2484,47 @@ function revDescargar(){
   var b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download='respuestas-revision-de-datos.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
   toast(out.length+' respuestas descargadas');
+}
+
+/* ——— Inventario: estadísticas de lo que hay en bodega (servidor 2026.11.19) ——— */
+var INV=null;
+function vistaInventario(){
+  $('#app').innerHTML='<h2>Inventario</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
+  api('estadisticasInventario',{}).then(function(r){
+    if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo leer el inventario.')+'</div>';return}
+    INV=r;pintarInventario();
+  }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
+}
+function pintarInventario(){
+  var R=INV.resumen,k=function(cls,ic,tit,val,sub){return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="ico">'+iconoSvg(ic)+'</div><small>'+tit+'</small><b>'+val+'</b><i>'+sub+'</i></div>'};
+  var h='<h2>Inventario</h2><p class="sub">Lo que tienes hoy en existencias, valorizado al costo y al Precio Distribuidor.'+(INV.fechaCarga?' Última carga de Factusol: <b>'+esc(INV.fechaCarga)+'</b>.':'')+'</p>';
+  if(!R.productos){$('#app').innerHTML=h+vacio('i-stock','Todavía no hay productos','Cuando cargues los productos y las existencias, aquí verás las estadísticas.');return}
+  h+='<div class="kpis" id="invK">'
+    +k('','i-wallet','Valor al costo',cop(R.valorCosto),'lo que te costó la mercancía')
+    +k('','i-trend','Valor al Precio Distribuidor',cop(R.valorVenta),'lo que vale vendida a distribuidor')
+    +k('','i-check','Utilidad potencial',cop(R.utilidadPotencial),R.valorVenta?R.margenPct+' % del valor de venta':'sin precios')
+    +k('','i-stock','Unidades en bodega',R.unidades.toLocaleString('es-CO'),R.productos+' productos activos')+'</div>';
+  h+='<div class="kpis" id="invK2">'
+    +k('','i-productos','Con existencias',String(R.conStock),'productos que se pueden vender')
+    +k(R.agotados?'alerta':'','i-clock','Agotados',String(R.agotados),R.agotados?'sin unidades disponibles':'nada agotado')
+    +k(R.pocos?'alerta':'','i-clock','Por agotarse',String(R.pocos),'quedan '+INV.pocasUnidades+' o menos')
+    +k('','i-percent','Sin movimiento',R.hayVentas?String(R.sinMovimiento):'—',R.hayVentas?'con stock y sin ventas desde la carga':'aún no hay ventas aprobadas')+'</div>';
+  if(R.sinCosto||R.sinPrecio)h+='<div class="warn" id="invAv">'+(R.sinCosto?'<b>'+R.sinCosto+' productos sin costo:</b> no cuentan en el valor al costo ni en la utilidad. Cárgalos en Precios → «Cargar costos desde Excel». ':'')+(R.sinPrecio?'<b>'+R.sinPrecio+' productos sin Precio Distribuidor:</b> no cuentan en el valor de venta.':'')+'</div>';
+  var max=INV.porMarca.reduce(function(m,x){return Math.max(m,x.valorVenta)},0)||1,tot=R.valorVenta||1;
+  h+='<div class="card" id="invMarcas"><b>Por marca</b><div class="mut">Cuánto vale el inventario de cada marca al Precio Distribuidor.</div>'
+    +INV.porMarca.map(function(m){
+      return '<div class="inv-marca"><div class="fila"><b>'+esc(m.marca)+(m.activa?'':' <span class="pill m">desactivada</span>')+'</b><span>'+cop(m.valorVenta)+' · '+Math.round(m.valorVenta*100/tot)+' %</span></div>'
+        +'<div class="barra" role="img" aria-label="'+esc(m.marca)+': '+Math.round(m.valorVenta*100/tot)+' % del inventario"><i style="width:'+Math.max(2,Math.round(m.valorVenta*100/max))+'%"></i></div>'
+        +'<div class="mut">'+m.productos+(m.productos===1?' producto':' productos')+' · '+m.unidades.toLocaleString('es-CO')+' unidades'+(m.agotados?' · <b>'+m.agotados+' agotados</b>':'')+'</div></div>'}).join('')+'</div>';
+  var lista=function(id,tit,items,fila,vacioTxt){
+    return '<details class="card inv-det" id="'+id+'"'+(items.length&&id!=='invVend'?'':'')+'><summary>'+tit+' <span class="pill '+(items.length&&id!=='invVend'&&id!=='invValor'?'w':'n')+'">'+items.length+'</span></summary>'
+      +(items.length?'<ul>'+items.map(fila).join('')+'</ul>':'<p class="mut" style="margin:6px 0 0">'+vacioTxt+'</p>')+'</details>'};
+  var nom=function(x){return esc(titulo(x.nombre))+' <span class="mut">· '+esc(x.marca)+'</span>'};
+  h+=lista('invAgot','Agotados',INV.agotados,function(x){return '<li><span>'+nom(x)+'</span><em>'+esc(x.codigo)+'</em></li>'},'No hay productos agotados.')
+    +lista('invPoco','Por agotarse',INV.pocos,function(x){return '<li><span>'+nom(x)+'</span><em>'+x.disponible+' '+esc(x.unidad)+'</em></li>'},'Ningún producto está por agotarse.')
+    +lista('invValor','Donde más dinero tienes parado',INV.mayorValor,function(x){return '<li><span>'+nom(x)+'<div class="mut">'+x.disponible+' '+esc(x.unidad)+'</div></span><em>'+cop(x.valorVenta)+'</em></li>'},'Sin datos todavía.')
+    +lista('invVend','Más vendidos desde la carga',INV.masVendidos,function(x){return '<li><span>'+nom(x)+'</span><em>'+x.vendido+' '+esc(x.unidad)+'</em></li>'},'Todavía no hay ventas aprobadas desde la última carga.');
+  $('#app').innerHTML=h;
 }
 
 /* ——— Inicio ——— */
