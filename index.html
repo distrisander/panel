@@ -594,6 +594,7 @@ input[type=file]::file-selector-button{border:0;border-radius:99px;background:li
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('Marco no permitido')}   // nadie puede meter esta página dentro de otra (clickjacking)
 (function(){
 'use strict';
 var API='https://script.google.com/macros/s/AKfycbwo0_mg4rXAew1Sb1abzeFUD99gw8X65bDqizjIxaVYty60FjzlbSHhQMpOHHJXr2XW0w/exec';
@@ -822,9 +823,11 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.11.24',SERVIDOR_MIN='2026.11.19';
+var VERSION_PANEL='2026.12.1',SERVIDOR_MIN='2026.12.1';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.1',f:'2 de diciembre de 2026',t:'Más seguridad',items:[
+  ['cambio','Se reforzó el acceso con PIN, el límite de envío de pedidos y la protección de las páginas. Después de 90 días en un mismo equipo se vuelve a pedir el PIN.']]},
  {v:'2026.11.24',f:'27 de noviembre de 2026',t:'Enlaces: vista de cliente, compartir y datos de la zona',items:[
   ['cambio','«Abrir» en Enlaces muestra el catálogo tal como lo ve el cliente (aunque el celular tenga sesión de asesor). Los asesores entran al modo vendedor desde «Soy asesor», al final del catálogo.'],
   ['nuevo','Nuevo botón «Compartir» en cada enlace (WhatsApp u otra app) y, bajo el nombre de cada lista, para qué sirve y qué ciudades cubre.']]},
