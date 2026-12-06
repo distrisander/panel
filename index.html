@@ -204,6 +204,33 @@ textarea.ia-prompt{min-height:300px;font:0.8125rem/1.55 ui-monospace,SFMono-Regu
 .inv-det summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}.inv-det ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .inv-det li{display:flex;justify-content:space-between;gap:10px;font-size:0.875rem;border-top:1px solid var(--line);padding-top:6px}.inv-det li span{min-width:0;overflow-wrap:anywhere}.inv-det li em{font-style:normal;color:var(--mut);white-space:nowrap}
 .mv-lista{display:grid;gap:8px;margin:8px 0}.mv-lista label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;min-height:46px}.mv-lista input{width:auto;min-height:0}
+/* ——— Inicio sencillo (gerente): tarjetas grandes en rejilla «bento» ——— */
+.ini-hola{margin:2px 0 14px}.ini-hola h2{margin:0;font-size:clamp(1.6rem,6vw,2.1rem)}.ini-hola p{margin:2px 0 0;color:var(--mut);font-size:1rem}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-width:0;min-height:152px;padding:16px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:var(--sh1);cursor:pointer;font-family:var(--body);touch-action:manipulation;transition:transform .12s var(--ease),box-shadow .2s}
+.bt:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.bt:hover{box-shadow:var(--sh3)}}
+.bt .bi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--gold-l);color:var(--gold-d)}.bt .bi .ic{width:25px;height:25px}
+.bt b{font-size:1.0625rem;line-height:1.25;margin-top:10px}
+.bt .v{font:600 clamp(1.15rem,5.2vw,1.6rem)/1.15 var(--disp);max-width:100%;overflow-wrap:anywhere}
+.bt small{font-size:0.875rem;line-height:1.35;color:var(--mut)}
+.bt.xl,.bt.ancha{grid-column:1/-1}.bt.ancha{min-height:0;flex-direction:row;align-items:center;gap:14px}.bt.ancha .bi{margin:0}.bt.ancha b{margin:0;display:block}.bt.ancha .tx{flex:1;min-width:0}
+.bt.xl{background:var(--ink);color:#fff;border-color:var(--ink);min-height:190px}.bt.xl .bi{background:var(--gold);color:var(--ink)}.bt.xl small{color:#d9d2c1}.bt.xl .num{font:700 3.4rem/1 var(--disp);color:var(--gold-2)}
+.bt.xl .cta{margin-top:12px;align-self:stretch;display:flex;justify-content:center;align-items:center;min-height:50px;border-radius:99px;background:var(--gold-2);color:var(--ink);font-weight:700;font-size:1.0625rem}
+.bt.xl.calma{background:var(--card);color:var(--ink);border-color:var(--line)}.bt.xl.calma small{color:var(--mut)}.bt.xl.calma .num{color:var(--ink);font-size:1.7rem}.bt.xl.calma .bi{background:var(--ok-bg);color:var(--ok)}
+.bt.aviso{background:#fff7e0;border-color:#e9cf86}
+@media (min-width:900px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}.bt.xl{grid-column:span 2;grid-row:span 2}.bt.ancha{grid-column:span 2}}
+/* ——— Pantallas sencillas del gerente ——— */
+.s-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.s-chips button{min-height:52px;border-radius:99px;border:1.5px solid var(--line2);background:var(--card);font:700 1rem var(--body);color:var(--ink)}.s-chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.s-card{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--sh1)}
+.s-fila{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.s-fila>*{min-width:0;overflow-wrap:anywhere}.s-fila b{font-size:1.0625rem}.s-plata{font:600 1.5rem var(--disp);white-space:nowrap}.s-card small{color:var(--mut);font-size:0.9375rem}
+.s-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:99px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);font:700 1rem var(--body);cursor:pointer;text-decoration:none;touch-action:manipulation}
+.s-btn.fuerte{background:var(--ink);border-color:var(--ink);color:#fff}.s-btn.verde{background:var(--ok);border-color:var(--ok);color:#fff}.s-btn:active{transform:scale(.98)}
+.s-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-buscar{width:100%;min-height:56px;font-size:1.0625rem;border-radius:99px;padding:0 20px;margin-bottom:12px}
+.s-prod{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;font-family:var(--body);color:var(--ink)}.s-prod .t{flex:1;min-width:0;display:grid;gap:2px}.s-prod .t b{font-size:1rem;overflow-wrap:anywhere}.s-prod.off{opacity:.55}
+.s-form label{display:grid;gap:6px;font-weight:700;font-size:1rem}.s-form input{min-height:56px;font-size:1.25rem;border-radius:16px}
+.s-top{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.s-top:first-of-type{border-top:0}.s-top span{min-width:0;overflow-wrap:anywhere}.s-top b{white-space:nowrap}
 .rv-prog{display:grid;gap:8px}.rv-bar{height:10px;background:#e9e2d0;border-radius:99px;overflow:hidden}.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:99px;transition:width .4s var(--ease)}
 .hz{display:grid;gap:10px}.hz-t{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.hz-t b{font-size:1rem;line-height:1.3;flex:1 1 220px}
 .hz-o{font-size:0.8125rem;color:var(--mut)}.hz-o code{background:#f1ebdb;border-radius:8px;padding:2px 8px;color:var(--ink);font:500 0.8125rem ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
@@ -551,6 +578,7 @@ input[type=file]::file-selector-button{border:0;border-radius:99px;background:li
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
@@ -798,6 +826,7 @@ function arrancar(){
   $('#uNom').textContent=nom;$('#quien').textContent=ROLES[S.rol]||S.rol;$('#av').textContent=nom.charAt(0).toUpperCase();
   document.querySelectorAll('.quien2').forEach(function(e){e.textContent=nom+' · '+(ROLES[S.rol]||S.rol)});
   pintarEstado();pintarNov();
+  if(esSencillo())S.tab='inicio';else if(S.tab==='inicio'||S.tab==='mas')S.tab='pedidos';
   Promise.all([cargarVendedores(),cargarPedidos()]).then(function(){VISTOS=pendientes();pintarTabs();vista()});
   pintarTabs();vista();
   setTimeout(function(){revisarActualizacion(true)},3000);
@@ -806,9 +835,19 @@ function arrancar(){
   if(!visto&&!/[?&]pruebas=1/.test(location.search))setTimeout(recorrido,1200);
 }
 function menuVisible(){return MENU.filter(function(m){return !m[5]||S.rol==='administrador'})}
+/* El gerente ve un menú corto; lo demás queda en «Más opciones» (no se quita nada). */
+var MENU_SENCILLO=[['inicio','Inicio','i-inventario-ini'],['pedidos','Pedidos','i-pedidos'],['productos','Productos','i-productos'],['mas','Más','i-mas']];
+function esSencillo(){return S.rol==='gerente'}
+function pintarTabsSencillo(n){
+  var aqui=['inventario','reportes','vendedores'].indexOf(S.tab)>=0?'inicio':['inicio','pedidos','productos'].indexOf(S.tab)>=0?S.tab:'mas';
+  var h=MENU_SENCILLO.map(function(m){var on=aqui===m[0];
+    return '<button type="button" data-t="'+m[0]+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'>'+iconoSvg(m[0]==='inicio'?'i-inicio':m[2])+'<span>'+m[1]+'</span>'+(m[0]==='pedidos'&&n?'<span class="n">'+n+'</span>':'')+'</button>'}).join('');
+  $('#tabs').innerHTML=h;$('#bar').innerHTML=h;
+}
 function pintarTabs(){
   var n=S.pedidos.filter(function(p){return p.estado==='POR_APROBAR'}).length,items=menuVisible();
   var badge=function(k){return k==='pedidos'&&n?'<span class="n">'+n+'</span>':''};
+  if(esSencillo()){pintarTabsSencillo(n);document.title=(n?'('+n+') ':'')+'Panel Distrisander';return}
   // Menú lateral (escritorio): por grupos, orden pensado para el día a día
   var h='',g='';
   items.forEach(function(m){
@@ -823,9 +862,11 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.1',SERVIDOR_MIN='2026.12.1';
+var VERSION_PANEL='2026.12.2',SERVIDOR_MIN='2026.12.1';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.2',f:'5 de diciembre de 2026',t:'Panel más sencillo para el gerente',items:[
+  ['cambio','Nueva pantalla de inicio con tarjetas grandes y un menú de cuatro botones. Pedidos, productos, inventario, ventas y vendedores se ven más simples; «Ver todo» abre la versión completa y lo demás está en «Más».']]},
  {v:'2026.12.1',f:'2 de diciembre de 2026',t:'Más seguridad',items:[
   ['cambio','Se reforzó el acceso con PIN, el límite de envío de pedidos y la protección de las páginas. Después de 90 días en un mismo equipo se vuelve a pedir el PIN.']]},
  {v:'2026.11.24',f:'27 de noviembre de 2026',t:'Enlaces: vista de cliente, compartir y datos de la zona',items:[
@@ -921,7 +962,7 @@ function novedades(){
   $('#cerr').onclick=cerrar;
   api('ping',{}).then(function(r){var el=$('#novSrv');if(!el)return;if(r&&r.version){el.textContent='Servidor en vivo: '+r.version;el.className='pill '+(verNum(r.version)>=verNum(SERVIDOR_MIN)?'o':'w')}else el.textContent='Servidor: sin respuesta'}).catch(function(){var el=$('#novSrv');if(el)el.textContent='Servidor: sin conexión'});
 }
-function irA(t){S.tab=t;S.selMode=false;S.sel={};animarVista();pintarTabs();vista();window.scrollTo(0,0)}
+function irA(t){S.completo={};S.tab=t;S.selMode=false;S.sel={};animarVista();pintarTabs();vista();window.scrollTo(0,0)}
 /* Las cifras del resumen «cuentan» hasta su valor al entrar en la sección (no en las actualizaciones silenciosas) */
 function contar(){
   if(!$('#app').classList.contains('anim')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
@@ -972,9 +1013,154 @@ document.addEventListener('click',function(e){
 });
 function vista(){
   if(!S.token)return;
-  ({pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,inventario:vistaInventario,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
+  if(esSencillo()&&!(S.completo||{})[S.tab]){var simple={pedidos:pedidosSencillo,productos:productosSencillo,inventario:inventarioSencillo,reportes:ventasSencillo,vendedores:vendedoresSencillo}[S.tab];if(simple){simple();return}}
+  ({inicio:vistaInicio,mas:vistaMas,pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,inventario:vistaInventario,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
 }
 function nombreVend(id){if(id==='detal')return 'Detal';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
+
+/* ——— Inicio del gerente: lo de todos los días, en tarjetas grandes ——— */
+var INI={inv:null,dudas:0};
+function vistaInicio(){
+  pintarInicio();
+  api('estadisticasInventario',{}).then(function(r){if(r&&r.ok){INI.inv=r.resumen;if(S.tab==='inicio')pintarInicio()}}).catch(function(){});
+  api('listarHallazgos',{}).then(function(r){if(r&&r.ok){INI.dudas=r.resumen.pendientes;if(S.tab==='inicio')pintarInicio()}}).catch(function(){});
+}
+function pintarInicio(){
+  var pend=S.pedidos.filter(function(p){return p.estado==='POR_APROBAR'}),sPend=pend.reduce(function(t,p){return t+p.total},0);
+  var hoy=new Date(),mes=S.pedidos.filter(function(p){var d=fechaDe(p.fecha);return p.estado==='APROBADO'&&d&&d.getMonth()===hoy.getMonth()&&d.getFullYear()===hoy.getFullYear()}),sMes=mes.reduce(function(t,p){return t+p.total},0);
+  var R=INI.inv,act=S.vendedores.filter(function(v){return v.activo}).length,h=hoy.getHours();
+  var tile=function(ir,cls,ic,titulo,valor,sub){return '<button type="button" class="bt '+cls+'" data-ir="'+ir+'"><span class="bi">'+iconoSvg(ic)+'</span><b>'+titulo+'</b>'+(valor?'<span class="v">'+valor+'</span>':'')+'<small>'+sub+'</small></button>'};
+  var html='<div class="ini-hola"><h2>'+(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+(S.usuario==='juancarlos'?', Juan Carlos':'')+'</h2><p>¿Qué quieres hacer? Toca una tarjeta.</p></div><div class="bento">';
+  html+=pend.length
+    ?'<button type="button" class="bt xl" data-ir="pedidos"><span class="bi">'+iconoSvg('i-pedidos')+'</span><b>Pedidos por aprobar</b><span class="num">'+pend.length+'</span><small>'+cop(sPend)+' esperando tu respuesta</small><span class="cta">Revisar ahora</span></button>'
+    :'<button type="button" class="bt xl calma" data-ir="pedidos"><span class="bi">'+iconoSvg('i-check')+'</span><b>Pedidos</b><span class="num">Todo al día</span><small>No hay pedidos esperando. Toca para ver los anteriores.</small></button>';
+  html+=tile('productos','','i-productos','Productos y precios',R?String(R.productos):'','Buscar y cambiar un precio')
+    +tile('inventario','','i-stock','Inventario',R?cop(R.valorVenta):'…',R?(R.agotados?R.agotados+' agotados':'Nada agotado'):'Cargando')
+    +tile('reportes','','i-trend','Ventas del mes',cop(sMes),mes.length+(mes.length===1?' pedido aprobado':' pedidos aprobados'))
+    +tile('vendedores','','i-vendedores','Vendedores',String(act),'Su WhatsApp, PIN y marcas');
+  if(INI.dudas)html+='<button type="button" class="bt ancha aviso" data-ir="revision"><span class="bi">'+iconoSvg('i-note')+'</span><span class="tx"><b>'+INI.dudas+' preguntas por responder</b><small>Del listado de productos. De a poco, cuando puedas.</small></span></button>';
+  html+='<button type="button" class="bt ancha" data-ir="mas"><span class="bi">'+iconoSvg('i-mas')+'</span><span class="tx"><b>Más opciones</b><small>Precios por lista, marcas, enlaces, ajustes…</small></span></button></div>';
+  $('#app').innerHTML=html;
+  $('#app').onclick=function(e){var b=e.target.closest('[data-ir]');if(b)irA(b.dataset.ir)};
+}
+function vistaMas(){
+  var ops=[['marcas','i-marcas','Marcas y portada','Qué marcas se muestran y los avisos del catálogo'],['enlaces','i-enlaces','Enlaces para clientes','Copiar o compartir el catálogo de cada vendedor'],['precios','i-percent','Listas de precios','Cómo se calcula cada precio'],['revision','i-note','Preguntas del listado','Dudas de productos por confirmar'],['ajustes','i-ajustes','Ajustes y mi PIN','Pedido mínimo, descuentos y tu clave'],['registro','i-registro','Historial','Quién cambió qué y cuándo']];
+  $('#app').innerHTML='<div class="ini-hola"><h2>Más opciones</h2><p>Cosas que se usan de vez en cuando.</p></div><div class="bento">'+ops.map(function(o){return '<button type="button" class="bt ancha" data-ir="'+o[0]+'"><span class="bi">'+iconoSvg(o[1])+'</span><span class="tx"><b>'+o[2]+'</b><small>'+o[3]+'</small></span></button>'}).join('')+'</div>';
+  $('#app').onclick=function(e){var b=e.target.closest('[data-ir]');if(b)irA(b.dataset.ir)};
+}
+
+/* ——— Pantallas sencillas del gerente: lo justo, con botones grandes. «Ver todo» abre la versión completa. ——— */
+function verTodo(){S.completo=S.completo||{};S.completo[S.tab]=true;animarVista();vista();window.scrollTo(0,0)}
+function botonTodo(txt){return '<button type="button" class="s-btn" data-todo="1" style="margin-top:6px">'+txt+'</button>'}
+
+function pedidosSencillo(){
+  var ant=S.filtroS==='ant',pend=S.pedidos.filter(function(p){return p.estado==='POR_APROBAR'}),lista=ant?S.pedidos.filter(function(p){return p.estado!=='POR_APROBAR'}).slice(0,30):pend;
+  var h='<div class="ini-hola"><h2>Pedidos</h2></div><div class="s-chips" role="group" aria-label="Cuáles ver"><button type="button" data-f="pend" class="'+(ant?'':'on')+'">Por aprobar ('+pend.length+')</button><button type="button" data-f="ant" class="'+(ant?'on':'')+'">Anteriores</button></div>';
+  h+=lista.length?lista.map(function(p){
+    return '<article class="s-card" data-id="'+esc(p.id)+'"><div class="s-fila"><b>'+esc(p.negocio)+'</b><span class="s-plata">'+cop(p.total)+'</span></div>'
+      +'<small>'+esc(nombreVend(p.vendedor))+' · '+cuando(p.fecha)+' · '+p.lineas.length+(p.lineas.length===1?' producto':' productos')+'</small>'
+      +(ant?'<span class="pill p-'+esc(p.estado)+'">'+esc(p.estado.replace('_',' ').toLowerCase())+'</span>':'')
+      +'<button type="button" class="s-btn'+(ant?'':' fuerte')+'" data-ver="'+esc(p.id)+'">'+(ant?'Ver pedido':'Revisar y aprobar')+'</button></article>'}).join('')
+    :vacio('i-check',ant?'No hay pedidos anteriores':'Todo al día',ant?'Aquí quedan los pedidos aprobados y rechazados.':'No hay pedidos esperando tu respuesta.');
+  $('#app').innerHTML=h;
+  $('#app').onclick=function(e){var f=e.target.closest('[data-f]');if(f){S.filtroS=f.dataset.f;pedidosSencillo();return}var v=e.target.closest('[data-ver]');if(v)detallePedido(v.dataset.ver)};
+}
+
+function productosSencillo(){
+  $('#app').innerHTML='<div class="ini-hola"><h2>Productos y precios</h2></div><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
+  api('listarProductos',{}).then(function(r){
+    if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudieron leer los productos.')+'</div>';return}
+    S.productos=r.productos;S.marcas=r.marcas;S.puedeTodo=r.puedeEditarTodo;if(S.tab==='productos')pintarProductosSencillo();
+  }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
+}
+function pintarProductosSencillo(){
+  var h='<div class="ini-hola"><h2>Productos y precios</h2><p>Escribe el nombre y toca el producto para cambiarlo.</p></div><input id="qS" class="s-buscar" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar producto" placeholder="Buscar producto o marca" value="'+esc(S.qs||'')+'"><div id="lsS"></div>'+botonTodo('Ver la lista completa');
+  $('#app').innerHTML=h;
+  var lista=function(){
+    var q=sinT(S.qs||''),l=S.productos.filter(function(p){return !q||sinT(p.codigo+' '+p.nombre+' '+p.tono_presentacion+' '+p.marca).indexOf(q)>=0});
+    $('#lsS').innerHTML=(l.slice(0,20).map(function(p){
+      return '<button type="button" class="s-card s-prod'+(p.activo?'':' off')+'" data-c="'+esc(p.codigo)+'"><span class="t"><b>'+esc(titulo(p.nombre))+(p.tono_presentacion?' · '+esc(titulo(p.tono_presentacion)):'')+'</b><small>'+esc(p.marca)+' · '+(p.activo?(p.stock===null?'sin existencias cargadas':p.stock+' unid.'):'no se está vendiendo')+'</small></span><span class="s-plata" style="font-size:1.15rem">'+(p.precios[1]?cop(p.precios[1]):'sin precio')+'</span></button>'}).join('')
+      ||vacio('i-productos','No encontré ese producto','Prueba con otra palabra.'))
+      +(l.length>20?'<p class="mut" style="text-align:center">Hay '+l.length+' productos. Escribe para encontrar el que buscas.</p>':'');
+  };
+  lista();
+  $('#qS').oninput=function(){S.qs=this.value;lista()};
+  $('#app').onclick=function(e){if(e.target.closest('[data-todo]'))return verTodo();var b=e.target.closest('[data-c]');if(b)precioSencillo(b.dataset.c)};
+}
+function precioSencillo(codigo){
+  var p=S.productos.filter(function(x){return x.codigo===codigo})[0];if(!p)return;
+  var activo=p.activo,campo=function(l){return '<label>'+esc(nl(l))+'<input data-l="'+l+'" inputmode="numeric" autocomplete="off" value="'+(p.precios[l]||'')+'" placeholder="Sin precio"></label>'};
+  var otras=ORDEN_LISTAS.filter(function(l){return String(l)!=='1'&&String(l)!=='5'});
+  modal('<div class="row"><h2 class="g" style="margin:0">'+esc(titulo(p.nombre))+'</h2><button class="btn s mini" id="cerr" type="button">Cerrar</button></div><p class="mut">'+esc(p.marca)+(p.tono_presentacion?' · '+esc(titulo(p.tono_presentacion)):'')+'</p>'
+    +'<form class="fld s-form" id="fS" novalidate>'+campo('1')+campo('5')
+    +(otras.length?'<details><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">Precios de las otras listas</summary><div class="fld">'+otras.map(campo).join('')+'</div></details>':'')
+    +'<div><b>¿Se está vendiendo?</b><div class="s-chips" style="margin:6px 0 0"><button type="button" data-act="1" class="'+(activo?'on':'')+'">Sí, mostrarlo</button><button type="button" data-act="0" class="'+(activo?'':'on')+'">No, esconderlo</button></div></div>'
+    +'<div id="sErr" role="alert"></div><button class="s-btn verde" type="submit">Guardar</button></form>');
+  $('#cerr').onclick=cerrar;
+  $('#fS').onclick=function(e){var a=e.target.closest('[data-act]');if(!a)return;activo=a.dataset.act==='1';this.querySelectorAll('[data-act]').forEach(function(x){x.classList.toggle('on',x===a)})};
+  $('#fS').onsubmit=function(e){
+    e.preventDefault();
+    var pr={};ORDEN_LISTAS.forEach(function(l){var i=document.querySelector('#fS input[data-l="'+l+'"]');pr[l]=i?aNumero(i.value):(p.precios[l]||0)});
+    var prod={codigo:p.codigo,marca:p.marca,nombre:p.nombre,tono_presentacion:p.tono_presentacion,descripcion:p.descripcion,unidad_venta:p.unidad_venta,unidades_por_caja:p.unidades_por_caja,foto:p.foto,novedad:p.novedad,activo:activo,precios:pr};
+    var b=this.querySelector('[type=submit]');b.disabled=true;
+    api('guardarProducto',{producto:prod,crear:false},nuevaLlave()).then(function(r){
+      if(!r||!r.ok){b.disabled=false;$('#sErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';SON.error();return}
+      p.precios=pr;p.activo=activo;cerrar();toast('Guardado');SON.ok();pintarProductosSencillo();
+    }).catch(function(){b.disabled=false;$('#sErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
+  };
+}
+
+function inventarioSencillo(){
+  $('#app').innerHTML='<div class="ini-hola"><h2>Inventario</h2></div><div class="skl" role="status" aria-label="Cargando"><i></i><i></i></div>';
+  api('estadisticasInventario',{}).then(function(r){
+    if(S.tab!=='inventario')return;
+    if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo leer el inventario.')+'</div>';return}
+    var R=r.resumen,lista=function(tit,items,der,nada){return '<details class="s-card inv-det"><summary>'+tit+' <span class="pill '+(items.length?'w':'n')+'">'+items.length+'</span></summary>'+(items.length?items.slice(0,30).map(function(x){return '<div class="s-top"><span>'+esc(titulo(x.nombre))+'</span><b>'+der(x)+'</b></div>'}).join(''):'<small>'+nada+'</small>')+'</details>'};
+    $('#app').innerHTML='<div class="ini-hola"><h2>Inventario</h2><p>Lo que tienes hoy en bodega.</p></div>'
+      +'<div class="s-card" id="invS"><small>Vale, vendido a distribuidor</small><span class="s-plata" style="font-size:2rem">'+cop(R.valorVenta)+'</span><small>Te costó '+cop(R.valorCosto)+' · '+R.productos+' productos</small></div>'
+      +lista('Se agotaron',r.agotados,function(){return ''},'Nada agotado.')
+      +lista('Se están acabando',r.pocos,function(x){return x.disponible+' '+esc(x.unidad)},'Nada por agotarse.')
+      +botonTodo('Ver todos los números');
+    $('#app').onclick=function(e){if(e.target.closest('[data-todo]'))verTodo()};
+  }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
+}
+
+function ventasSencillo(){
+  var cual=S.mesS==='pasado'?'pasado':'mes',r=rangoRep(cual);
+  var cab='<div class="ini-hola"><h2>Ventas</h2></div><div class="s-chips" role="group" aria-label="Qué mes"><button type="button" data-m="mes" class="'+(cual==='mes'?'on':'')+'">Este mes</button><button type="button" data-m="pasado" class="'+(cual==='pasado'?'on':'')+'">Mes pasado</button></div>';
+  var ligar=function(){$('#app').onclick=function(e){var m=e.target.closest('[data-m]');if(m){S.mesS=m.dataset.m;ventasSencillo();return}if(e.target.closest('[data-todo]'))verTodo()}};
+  $('#app').innerHTML=cab+'<div class="skl" role="status" aria-label="Calculando"><i></i><i></i></div>';ligar();
+  api('reportes',{desde:r[0],hasta:r[1]}).then(function(x){
+    if(S.tab!=='reportes')return;
+    if(!x||!x.ok){$('#app').innerHTML=cab+'<div class="err">'+esc((x&&x.message)||'No se pudo calcular.')+'</div>';return}
+    var top=function(tit,items,nombre){return '<div class="s-card"><b>'+tit+'</b>'+(items.length?items.slice(0,5).map(function(v){return '<div class="s-top"><span>'+esc(nombre(v))+'</span><b>'+cop(v.ventas)+'</b></div>'}).join(''):'<small>Todavía no hay ventas.</small>')+'</div>'};
+    $('#app').innerHTML=cab+'<div class="s-card" id="venS"><small>Vendido (pedidos aprobados)</small><span class="s-plata" style="font-size:2rem">'+cop(x.resumen.ventas)+'</span><small>'+x.resumen.pedidos+(x.resumen.pedidos===1?' pedido':' pedidos')+' · '+x.resumen.clientes+(x.resumen.clientes===1?' cliente':' clientes')+'</small></div>'
+      +top('Quién vendió más',x.vendedores.filter(function(v){return v.ventas>0}),function(v){return v.nombre})
+      +top('Lo más vendido',x.productos,function(v){return titulo(v.nombre)})
+      +botonTodo('Ver el reporte completo');
+  }).catch(function(){$('#app').innerHTML=cab+'<div class="err">No pudimos conectar.</div>'});
+}
+
+function vendedoresSencillo(){
+  $('#app').innerHTML='<div class="ini-hola"><h2>Vendedores</h2></div><div class="skl" role="status" aria-label="Cargando"><i></i><i></i></div>';
+  Promise.all([cargarVendedores(),cargarEnlaces()]).then(function(){
+    if(S.tab!=='vendedores')return;
+    var h='<div class="ini-hola"><h2>Vendedores</h2><p>Comparte su catálogo o cambia sus datos.</p></div>';
+    h+=S.vendedores.filter(function(v){return v.activo}).map(function(v){
+      var en=(S.enlaces||[]).filter(function(e){return e.vendedor===v.id&&e.activo})[0];
+      return '<article class="s-card" data-v="'+esc(v.id)+'"><div class="s-fila"><b>'+esc(v.nombre)+'</b></div><small>'+(v.whatsapp?'WhatsApp '+esc(v.whatsapp):'Le falta el WhatsApp: sin eso no le llegan pedidos')+(v.tienePin?'':' · Le falta el PIN')+'</small>'
+        +(en&&v.whatsapp?'<button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(en.clave)+'">'+iconoSvg('i-share')+'Enviar su catálogo</button>':'')
+        +'<div class="s-dos"><button type="button" class="s-btn" data-a="ed" data-id="'+esc(v.id)+'">Sus datos</button><button type="button" class="s-btn" data-a="pin" data-id="'+esc(v.id)+'">'+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button></div>'
+        +'<button type="button" class="s-btn" data-a="mar" data-id="'+esc(v.id)+'">Qué marcas vende</button></article>'}).join('')
+      +'<button type="button" class="s-btn" data-a="nuevo">'+iconoSvg('i-plus')+'Agregar vendedor</button>'+botonTodo('Ver todo (metas y apagados)');
+    $('#app').innerHTML=h;
+    $('#app').onclick=function(e){
+      if(e.target.closest('[data-todo]'))return verTodo();
+      var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
+      if(a==='sh')return compartirEnlace(b.dataset.k);if(a==='nuevo')return formVendedor();if(a==='ed')return formVendedor(b.dataset.id);if(a==='pin')return formPin(b.dataset.id);if(a==='mar')return marcasVendedor(b.dataset.id);
+    };
+  });
+}
 
 /* ——— Pedidos ——— */
 function cargarPedidos(){return api('listarPedidos',{}).then(function(r){if(r&&r.ok)S.pedidos=r.pedidos})}
@@ -1058,6 +1244,16 @@ function recorrido(){
     ajustes:paso('ajustes','Ajustes','Pedido mínimo, descuentos, precio único, zonas, respaldos y tu PIN. Aquí también puedes volver a ver esta guía.'),
     registro:paso('registro','Registro','Quién cambió qué y cuándo, y los errores del sistema, para saber cómo actuar.')
   };
+  if(esSencillo()){
+    TOUR.pasos=[
+      {t:'Hola 👋',x:'Esta es tu pantalla. Son cuatro cosas; te las muestro en medio minuto.'},
+      {t:'Inicio',x:'Aquí están las tarjetas: toca la que necesites. La grande te avisa si hay pedidos esperando.',sel:['#tabs [data-t="inicio"]','#bar [data-t="inicio"]']},
+      {t:'Pedidos',x:'Revisa cada pedido y apruébalo o recházalo.',sel:['#tabs [data-t="pedidos"]','#bar [data-t="pedidos"]']},
+      {t:'Productos',x:'Busca un producto y cámbiale el precio, o escóndelo del catálogo.',sel:['#tabs [data-t="productos"]','#bar [data-t="productos"]']},
+      {t:'Más',x:'Lo que se usa de vez en cuando: marcas, enlaces, listas de precios y tu PIN.',sel:['#tabs [data-t="mas"]','#bar [data-t="mas"]']}
+    ];
+    TOUR.i=0;$('#tour').hidden=false;document.body.style.overflow='hidden';pasoTour();return;
+  }
   TOUR.pasos=[
     {t:'Bienvenido al panel',x:'Desde aquí manejas el catálogo de Distrisander: pedidos, productos, precios, vendedores e inventario. Te muestro para qué sirve cada sección; son menos de dos minutos y puedes salir cuando quieras.'},
     {t:'El menú',x:'Estas son las secciones, agrupadas en Operación (el día a día), Análisis (los números) y Configuración (cómo funciona todo). En el celular, las demás están en «Más».',sel:['#tabs','#bar']}
@@ -1260,7 +1456,7 @@ function detallePedido(id,extra){
       if(r&&r.faltantes){btns.forEach(function(b){b.disabled=false});detallePedido(id,{faltantes:r.faltantes});return}
       if(!r||!r.ok){btns.forEach(function(b){b.disabled=false});SON.error();toast((r&&r.message)||'No se pudo guardar');return}
       toast(r.message||'Listo');if(estado==='APROBADO')SON.ok();
-      return cargarPedidos().then(function(){pintarTabs();vistaPedidos();detallePedido(id)});
+      return cargarPedidos().then(function(){pintarTabs();if(S.tab==='pedidos')vista();detallePedido(id)});
     }).catch(function(){btns.forEach(function(b){b.disabled=false});toast('No pudimos conectar')});
   };
   var a=$('#aprob');if(a)a.onclick=function(){resolver('APROBADO',!!(extra&&extra.faltantes))};
@@ -1358,7 +1554,7 @@ function marcasVendedor(id){
       api('guardarMarcasVendedor',{vendedor:id,marcas:todasOn?[]:lista},nuevaLlave()).then(function(x){
         b.disabled=false;
         if(!x||!x.ok){$('#mvErr').innerHTML='<div class="err">'+esc((x&&x.message)||'No se pudo guardar')+'</div>';SON.error();return}
-        v.marcas=x.marcas;cerrar();toast(x.message);SON.ok();vistaVendedores();
+        v.marcas=x.marcas;cerrar();toast(x.message);SON.ok();vista();
       }).catch(function(){b.disabled=false;$('#mvErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
     };
   }).catch(function(){toast('No pudimos conectar')});
@@ -1375,10 +1571,10 @@ function formVendedor(id){
     api('guardarVendedor',{id:$('#vId').value.trim().toLowerCase(),nombre:$('#vNom').value,whatsapp:$('#vWa').value,zona:$('#vZona').value,activo:$('#vAct').value==='1',crear:!id},nuevaLlave()).then(function(r){
       if(!r||!r.ok){var m={id:'#vId',nombre:'#vNom',whatsapp:'#vWa'}[r&&r.campo];if(m)marcar($(m));$('#vErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}
       var elId=$('#vId').value.trim().toLowerCase(),meta=Math.floor(Number(String($('#vMeta').value).replace(/[^0-9]/g,''))||0),msg=r.message;
-      if(meta===(v.meta||0)){cerrar();toast(msg);vistaVendedores();return}
+      if(meta===(v.meta||0)){cerrar();toast(msg);vista();return}
       return api('guardarMeta',{vendedor:elId,meta:meta},nuevaLlave()).then(function(m){
         if(!m||!m.ok){$('#vErr').innerHTML='<div class="err">El vendedor se guardó, pero la meta no: '+esc((m&&m.message)||'error')+'</div>';return}
-        cerrar();toast(msg+' '+m.message);vistaVendedores();
+        cerrar();toast(msg+' '+m.message);vista();
       });
     }).catch(function(){$('#vErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
@@ -1425,7 +1621,7 @@ function formPin(id){
     e.preventDefault();var a=$('#pN').value.trim(),b=$('#pN2').value.trim();
     if(!/^\d{4,6}$/.test(a)){marcar($('#pN'));return}
     if(a!==b){marcar($('#pN2'));$('#pE').innerHTML='<div class="err">Los dos PIN no coinciden.</div>';return}
-    api('configurarPin',{usuario:id,nuevo:a},nuevaLlave()).then(function(r){if(!r||!r.ok){$('#pE').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}cerrar();toast('PIN guardado');vistaVendedores()});
+    api('configurarPin',{usuario:id,nuevo:a},nuevaLlave()).then(function(r){if(!r||!r.ok){$('#pE').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}cerrar();toast('PIN guardado');vista()});
   };
 }
 
