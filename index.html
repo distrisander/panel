@@ -233,7 +233,16 @@ textarea.ia-prompt{min-height:300px;font:0.8125rem/1.55 ui-monospace,SFMono-Regu
 .s-top{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.s-top:first-of-type{border-top:0}.s-top span{min-width:0;overflow-wrap:anywhere}.s-top b{white-space:nowrap}
 .mgrp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0 4px;border-top:2px solid var(--gold-l);margin-top:6px}.mgrp:first-child{border-top:0;margin-top:0}.mgrp b{font:600 1.0625rem var(--disp)}.mgrp span{color:var(--mut);font-size:0.875rem}
 .im-t tr.gr td{background:#eee;padding-top:6px;padding-bottom:6px}
-.s-lista{display:grid;gap:12px}.s-lista>*{margin-bottom:0}
+.s-lista{display:grid;gap:12px;align-items:start}.s-lista>*{margin-bottom:0}.s-card{align-content:start}
+.s-card small .vb,.mini-vb .vb{font-size:0.875rem;padding:3px 11px}
+.vb{display:inline-block;border-radius:99px;padding:5px 14px;font-weight:700;font-size:1rem;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.s-enl .s-env{display:grid;gap:6px}.s-enl .s-env+.s-env{border-top:1px solid var(--line);padding-top:10px}
+.s-tres{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px}
+.s-tres .s-btn{min-height:46px;padding:0 6px;font-size:0.9375rem;gap:6px;white-space:nowrap}.s-tres .s-btn svg{flex:none}
+@media (min-width:900px){.s-tres .s-btn{min-height:42px}.s-enl{max-width:440px}}
+.cv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cv:first-of-type{border-top:0}.cv .vb{min-width:110px;text-align:center}
+.cv-sw{display:flex;flex-wrap:wrap;gap:8px}.cv-sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.cv-sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+@media(pointer:coarse){.cv-sw button{width:40px;height:40px}}
 @media (min-width:900px){.s-lista{grid-template-columns:repeat(2,minmax(0,1fr))}.ini-hola,.s-chips{max-width:640px}}
 @media (min-width:1280px){.s-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .s-marcas{display:flex;flex-wrap:wrap;gap:6px}.s-marcas span{background:var(--gold-l);color:var(--gold-d);border-radius:99px;padding:3px 10px;font-size:0.8125rem;font-weight:600}
@@ -875,9 +884,12 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.3',SERVIDOR_MIN='2026.12.2';
+var VERSION_PANEL='2026.12.4',SERVIDOR_MIN='2026.12.3';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.4',f:'6 de diciembre de 2026',t:'Enlaces más compactos y colores por vendedor',items:[
+  ['cambio','En Enlaces, Enviar, Copiar y Ver van en una sola fila y los botones ya no se ven gigantes en el computador.'],
+  ['nuevo','Cada vendedor tiene una burbuja de color en Enlaces, Pedidos y Vendedores. El color se cambia en Ajustes y lo ven igual todos.']]},
  {v:'2026.12.3',f:'6 de diciembre de 2026',t:'Pedidos por marca y Enlaces a la mano',items:[
   ['cambio','Las marcas siempre salen en este orden: Pantera Celeste, Kerasolis y después las demás (catálogo, productos, inventario y pedidos).'],
   ['cambio','Los pedidos se ven agrupados por marca, también al compartirlos a bodega e imprimirlos.'],
@@ -1034,6 +1046,19 @@ function vista(){
   ({inicio:vistaInicio,mas:vistaMas,pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,inventario:vistaInventario,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
 }
 function nombreVend(id){if(id==='detal')return 'Detal';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
+/* Colores de los vendedores: una burbuja para distinguirlos de un vistazo. Se eligen en Ajustes (se guardan en este aparato). */
+var COLORES_V=[{n:'Dorado',bg:'#f3e6bd',fg:'#5e4308'},{n:'Rosa',bg:'#fbdde6',fg:'#8a2447'},{n:'Azul',bg:'#d9e8fb',fg:'#1d4a85'},{n:'Verde',bg:'#d8f0de',fg:'#1f6a37'},{n:'Morado',bg:'#e8def7',fg:'#59339a'},{n:'Naranja',bg:'#fde3cf',fg:'#8f420a'},{n:'Turquesa',bg:'#d1f0ee',fg:'#0f6560'},{n:'Gris',bg:'#e5e3dd',fg:'#46433a'}];
+function colorVend(id){
+  var m=(S.colores||{})[id];
+  if(!(m>=0&&m<COLORES_V.length)){
+    if(id==='detal')m=7;
+    else{var i=-1,L=S.vendedores||[];for(var k=0;k<L.length;k++)if(L[k].id===id){i=k;break}
+      if(i<0){i=0;for(var j=0;j<String(id).length;j++)i+=String(id).charCodeAt(j)}
+      m=i%7}
+  }
+  return COLORES_V[m];
+}
+function burbuja(id,txt){var c=colorVend(id);return '<span class="vb" style="background:'+c.bg+';color:'+c.fg+'">'+esc(txt)+'</span>'}
 
 /* ——— Inicio del gerente: lo de todos los días, en tarjetas grandes ——— */
 var INI={inv:null,dudas:0};
@@ -1076,7 +1101,7 @@ function pedidosSencillo(){
   var h='<div class="ini-hola"><h2>Pedidos</h2></div><div class="s-chips" role="group" aria-label="Cuáles ver"><button type="button" data-f="pend" class="'+(ant?'':'on')+'">Por aprobar ('+pend.length+')</button><button type="button" data-f="ant" class="'+(ant?'on':'')+'">Anteriores</button></div>';
   h+=lista.length?'<div class="s-lista">'+lista.map(function(p){
     return '<article class="s-card" data-id="'+esc(p.id)+'"><div class="s-fila"><b>'+esc(p.negocio)+'</b><span class="s-plata">'+cop(p.total)+'</span></div>'
-      +'<small>'+esc(nombreVend(p.vendedor))+' · '+cuando(p.fecha)+'</small>'
+      +'<small>'+burbuja(p.vendedor,nombreVend(p.vendedor))+' '+cuando(p.fecha)+'</small>'
       +'<div class="s-marcas">'+porMarca(p.lineas).map(function(g){return '<span>'+esc(g.marca)+' · '+g.lineas.length+'</span>'}).join('')+'</div>'
       +(ant?'<span class="pill p-'+esc(p.estado)+'">'+esc(p.estado.replace('_',' ').toLowerCase())+'</span>':'')
       +'<button type="button" class="s-btn'+(ant?'':' fuerte')+'" data-ver="'+esc(p.id)+'">'+(ant?'Ver pedido':'Revisar y aprobar')+'</button></article>'}).join('')+'</div>'
@@ -1167,7 +1192,7 @@ function vendedoresSencillo(){
     var h='<div class="ini-hola"><h2>Vendedores</h2><p>Comparte su catálogo o cambia sus datos.</p></div>';
     h+='<div class="s-lista">'+S.vendedores.filter(function(v){return v.activo}).map(function(v){
       var en=(S.enlaces||[]).filter(function(e){return e.vendedor===v.id&&e.activo})[0];
-      return '<article class="s-card" data-v="'+esc(v.id)+'"><div class="s-fila"><b>'+esc(v.nombre)+'</b></div><small>'+(v.whatsapp?'WhatsApp '+esc(v.whatsapp):'Le falta el WhatsApp: sin eso no le llegan pedidos')+(v.tienePin?'':' · Le falta el PIN')+'</small>'
+      return '<article class="s-card" data-v="'+esc(v.id)+'"><div class="s-fila">'+burbuja(v.id,v.nombre)+'</div><small>'+(v.whatsapp?'WhatsApp '+esc(v.whatsapp):'Le falta el WhatsApp: sin eso no le llegan pedidos')+(v.tienePin?'':' · Le falta el PIN')+'</small>'
         +(en&&v.whatsapp?'<button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(en.clave)+'">'+iconoSvg('i-share')+'Enviar su catálogo</button>':'')
         +'<div class="s-dos"><button type="button" class="s-btn" data-a="ed" data-id="'+esc(v.id)+'">Sus datos</button><button type="button" class="s-btn" data-a="pin" data-id="'+esc(v.id)+'">'+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button></div>'
         +'<button type="button" class="s-btn" data-a="mar" data-id="'+esc(v.id)+'">Qué marcas vende</button></article>'}).join('')+'</div>'
@@ -1192,11 +1217,12 @@ function enlacesSencillo(){
     var h='<div class="ini-hola"><h2>Enlaces</h2><p>Toca «Enviar» y elige el WhatsApp del cliente. Cada vendedor tiene el suyo.</p></div>';
     h+=orden.length?'<div class="s-lista">'+orden.map(function(v){
       var es=por[v],detal=v==='detal';
-      return '<article class="s-card"><div class="s-fila"><b>'+(detal?'Catálogo para el público':esc(nombreVend(v)))+'</b></div>'
+      return '<article class="s-card s-enl"><div class="s-fila">'+burbuja(v,detal?'Catálogo para el público':nombreVend(v))+'</div>'
         +es.map(function(e){
-          return (es.length>1?'<small><b>'+esc(nl(e.lista))+'</b> · '+esc(infoZona(e.lista))+'</small>':'<small>'+(detal?'Para quien compra al detal':esc(infoZona(e.lista)))+'</small>')
-            +'<button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-share')+'Enviar por WhatsApp</button>'
-            +'<div class="s-dos"><button type="button" class="s-btn" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><a class="s-btn" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'">'+iconoSvg('i-ext')+'Vista previa</a></div>'}).join('')+'</article>'}).join('')+'</div>'
+          return '<div class="s-env"><small>'+(es.length>1?'<b>'+esc(nl(e.lista))+'</b> · '+esc(infoZona(e.lista)):(detal?'Para quien compra al detal':esc(infoZona(e.lista))))+'</small>'
+            +'<div class="s-tres"><button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-share')+'<span>Enviar</span></button>'
+            +'<button type="button" class="s-btn" data-a="cop" data-k="'+esc(e.clave)+'" aria-label="Copiar enlace">'+iconoSvg('i-copy')+'<span>Copiar</span></button>'
+            +'<a class="s-btn" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'" aria-label="Vista previa del catálogo">'+iconoSvg('i-ext')+'<span>Ver</span></a></div></div>'}).join('')+'</article>'}).join('')+'</div>'
       :vacio('i-enlaces','Todavía no hay enlaces','Pídele a Kevin que cree el primero.');
     h+=botonTodo('Crear, desactivar o cambiar enlaces');
     $('#app').innerHTML=h;
@@ -1211,7 +1237,7 @@ function enlacesSencillo(){
 
 /* ——— Pedidos ——— */
 function cargarPedidos(){return api('listarPedidos',{}).then(function(r){if(r&&r.ok)S.pedidos=r.pedidos})}
-function cargarVendedores(){return api('listarVendedores',{}).then(function(r){if(r&&r.ok)S.vendedores=r.vendedores})}
+function cargarVendedores(){return api('listarVendedores',{}).then(function(r){if(r&&r.ok){S.vendedores=r.vendedores;S.colores=r.colores||{}}})}
 function fechaDe(txt){var m=String(txt||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0));var t=Date.parse(String(txt||''));return isNaN(t)?null:new Date(t)}
 function cuando(txt){
   var d=fechaDe(txt);if(!d)return esc(txt);
@@ -1474,7 +1500,7 @@ function detallePedido(id,extra){
       +infoFila('i-phone','Teléfono','<a href="tel:'+esc(p.telefono)+'">'+esc(p.telefono)+'</a>')
       +infoFila('i-pin','Entrega',esc(p.direccion)+' <span class="mut" style="font-weight:500">· '+esc(p.ciudad_barrio)+'</span>')
       +infoFila('i-card','Forma de pago',esc(p.forma_pago))
-      +infoFila('i-vendedores','Asesor',esc(nombreVend(p.vendedor))+' <span class="mut" style="font-weight:500">· lista '+esc(p.lista)+'</span>')
+      +infoFila('i-vendedores','Asesor',burbuja(p.vendedor,nombreVend(p.vendedor))+' <span class="mut" style="font-weight:500">· lista '+esc(p.lista)+'</span>')
       +(p.observaciones?infoFila('i-note','Observaciones',esc(p.observaciones)):'')
     +(esSencillo()?'</div></details>':'</div></div>')
     +'<div class="card"><h3>Productos</h3><div class="lins">'
@@ -2045,6 +2071,7 @@ function vistaAjustes(){
       +'<div class="card aj"><h3>Avisos y sonido</h3><div class="mut">Cuando llega un pedido nuevo. Los avisos del navegador funcionan mientras el panel esté abierto, aunque estés en otra pestaña.</div>'
         +'<div class="fila"><div class="g"><b>Avisos del navegador</b><div class="mut" id="avEst"></div></div><button class="btn mini" id="avBtn" type="button"></button></div>'
         +'<div class="fila"><div class="g"><b>Sonidos</b><div class="mut">Un tono suave al llegar un pedido y al aprobar.</div></div><div class="acc"><button class="btn s mini" id="sonPrueba" type="button">Probar</button><button class="btn mini" id="sonBtn" type="button"></button></div></div></div>'
+      +'<div class="card aj"><h3>Colores de los vendedores</h3><div class="mut">Cada vendedor tiene una burbuja de color para reconocerlo de un vistazo en pedidos y enlaces. Elige el que quieras; lo ven igual todos los que usan el panel.</div><div id="colVend"></div></div>'
       +'<div class="card aj"><h3>Ayuda</h3><div class="mut">Atajos del teclado y un recorrido corto por el panel.</div><div class="fila"><div class="g"><b>Ayuda y atajos</b></div><div class="acc"><button class="btn s mini" id="ajAyuda" type="button">Abrir</button><button class="btn mini" id="ajTour" type="button">Recorrido</button></div></div></div>'
       +'<div id="estados"></div>';
     var pintarPref=function(){
@@ -2056,6 +2083,15 @@ function vistaAjustes(){
       b.textContent=PREF.sonido?'Silenciar':'Activar';b.className=PREF.sonido?'btn s mini':'btn mini';
     };
     pintarPref();
+    var pintarColores=function(){
+      var cont=$('#colVend');if(!cont)return;
+      var L=(S.vendedores||[]).filter(function(v){return v.activo}).map(function(v){return {id:v.id,n:v.nombre}});L.push({id:'detal',n:'Detal'});
+      cont.innerHTML=L.map(function(v){
+        var act=colorVend(v.id);
+        return '<div class="cv">'+burbuja(v.id,v.n)+'<div class="cv-sw" role="group" aria-label="Color de '+esc(v.n)+'">'+COLORES_V.map(function(c,i){return '<button type="button" data-v="'+esc(v.id)+'" data-c="'+i+'" class="'+(c===act?'on':'')+'" style="background:'+c.bg+'" aria-label="'+c.n+'" aria-pressed="'+(c===act)+'"></button>'}).join('')+'</div></div>'}).join('');
+    };
+    $('#colVend').onclick=function(e){var b=e.target.closest('button[data-c]');if(!b)return;var v=b.dataset.v,antes=(S.colores||{})[v];S.colores=S.colores||{};S.colores[v]=+b.dataset.c;pintarColores();api('guardarAjuste',{clave:'colores_vendedores',valor:S.colores},nuevaLlave()).then(function(x){if(x&&x.ok)toast('Color guardado para todos');else{if(antes===undefined)delete S.colores[v];else S.colores[v]=antes;pintarColores();toast((x&&x.message)||'No se pudo guardar')}}).catch(function(){if(antes===undefined)delete S.colores[v];else S.colores[v]=antes;pintarColores();toast('No pudimos conectar')})};
+    if(!(S.vendedores&&S.vendedores.length))cargarVendedores().then(pintarColores);else pintarColores();
     $('#ajAyuda').onclick=ayuda;$('#ajTour').onclick=recorrido;
     $('#zEdit').onclick=editarZonas;
     $('#avBtn').onclick=function(){if(avisosActivos()){PREF.avisos=false;guardarPref();pintarPref()}else pedirAvisos().then(pintarPref)};
