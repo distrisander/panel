@@ -1833,7 +1833,7 @@ function nuevaLista(listo){
   };
 }
 function quitarLista(id,listo){
-  modal('<h2>Quitar «'+esc(nl(id))+'»</h2><p class="mut">La lista deja de usarse. Sus precios quedan guardados en la hoja, sin usarse. Si algún vendedor tiene un enlace con esta lista, primero pásalo a otra.</p><div id="qlE" role="alert"></div><div class="row"><button class="btn ok" id="qlSi" type="button">Sí, quitarla</button><button class="btn s" id="qlNo" type="button">Cancelar</button></div>');
+  modal('<h2>Quitar «'+esc(nl(id))+'»</h2><p class="mut">La lista deja de usarse. Sus precios quedan guardados en la hoja, sin usarse. Sus enlaces no se borran: si el vendedor no tiene enlace de Distribuidor, el suyo pasa a Distribuidor y sigue sirviendo; si ya lo tiene, este se apaga.</p><div id="qlE" role="alert"></div><div class="row"><button class="btn ok" id="qlSi" type="button">Sí, quitarla</button><button class="btn s" id="qlNo" type="button">Cancelar</button></div>');
   $('#qlNo').onclick=cerrar;
   $('#qlSi').onclick=function(){
     var b=this;b.disabled=true;
@@ -1856,7 +1856,7 @@ function vistaPrecios(){
 }
 function pintarPrecios(){
   var h='<h2>Precios por lista</h2>'
-    +(PRC.precioUnico?'<div class="warn" id="avPU"><b>Precio único encendido:</b> hoy todos (vendedores y Detal) ven los precios de la <b>lista '+PRC.listaUnica+'</b>. Las otras listas se pueden editar y quedan guardadas, pero no se usan hasta apagar el precio único en Ajustes.</div>':'')
+    +(PRC.precioUnico?'<div class="warn" id="avPU"><b>Precio único encendido:</b> hoy todos (vendedores y Detal) ven los precios de <b>«'+esc(nl(PRC.listaUnica))+'»</b>. Las otras listas se pueden editar y quedan guardadas, pero no se usan hasta apagar el precio único en Ajustes.</div>':'')
     +'<p class="sub">Cada lista se maneja de la forma que prefieras. Puedes combinarlas: unas por listado y otras por margen.</p>'
     +'<div class="formas"><div class="forma"><b>1 · Listado</b><span>Los precios los trae Juan Carlos (Excel) o se escriben uno por uno.</span></div>'
     +'<div class="forma"><b>2 · Desde el Precio Distribuidor</b><span>El Precio Distribuidor es el «Venta» de Factusol; las otras listas salen de él con un % o un valor en pesos.</span></div>'
@@ -2117,7 +2117,7 @@ function vistaAjustes(){
     var pu=r.precio_unico,lu=r.lista_unica||1;
     $('#app').innerHTML='<h2>Ajustes</h2>'
       +'<div class="card aj" id="cPU"><h3>Precio único</h3><div class="mut">Por decisión de Juan Carlos, este año <b>todos los vendedores y Detal usan un solo precio</b>. Las listas por zona siguen guardadas y se pueden ordenar desde el panel; cuando apagues el precio único, cada enlace vuelve a su lista y zona.</div>'
-        +'<div class="fila"><div class="g"><b>Precio único</b><div class="mut" id="puEst">'+(pu?'Encendido: todos ven los precios de la lista '+lu+'.':'Apagado: cada enlace usa los precios de su lista y zona.')+'</div></div><button class="btn mini'+(pu?' s':'')+'" id="puBtn" type="button">'+(pu?'Apagar':'Encender')+'</button></div>'
+        +'<div class="fila"><div class="g"><b>Precio único</b><div class="mut" id="puEst">'+(pu?'Encendido: todos ven los precios de «'+esc(nl(lu))+'».':'Apagado: cada enlace usa los precios de su lista y zona.')+'</div></div><button class="btn mini'+(pu?' s':'')+'" id="puBtn" type="button">'+(pu?'Apagar':'Encender')+'</button></div>'
         +'<form class="fila" id="fLU"><div class="g"><b>Lista que se usa como precio único</b><div class="mut">Los precios de esa lista son los que ve todo el mundo mientras esté encendido.</div></div><div class="ctl" style="margin:0"><select id="aLU" aria-label="Lista única">'+ORDEN_LISTAS.map(function(n){return '<option value="'+n+'"'+(String(n)===String(lu)?' selected':'')+'>'+esc(nl(n))+'</option>'}).join('')+'</select><button class="btn" type="submit">Guardar</button></div></form></div>'
       +'<div class="card aj"><h3>Pedido mínimo</h3><div class="mut">En pesos. No se puede enviar un pedido por debajo.'+soloAdm+'</div><form id="fM">'+ctl('aMin',r.pedido_minimo,'COP',dis)+'</form></div>'
       +'<div class="card aj"><h3>WhatsApp de Detal</h3><div class="mut">Adonde llegan los pedidos del catálogo Detal (10 dígitos).</div><form id="fW">'+ctl('aWa',r.whatsapp_detal,'')+'</form></div>'
