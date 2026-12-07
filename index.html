@@ -186,10 +186,16 @@ button[type=submit]:disabled::before,.btn.cargando::before{content:"";width:16px
 /* Tarjeta de pedido y de producto */
 .ped{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;content-visibility:auto;contain-intrinsic-size:auto 120px}
 .av2{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#f6ecd0,#e8d49a);color:#5d4510;font:600 1rem var(--disp);flex:none}
-.av2.conlogo{background:#111;overflow:hidden}.av2.conlogo img{width:100%;height:100%;object-fit:contain;padding:5px}
+.av2.conlogo{background:#fff;border:1px solid #e6dcc3;overflow:hidden}.av2.conlogo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.mlg{height:20px;width:auto;max-width:58px;object-fit:contain;vertical-align:-5px;margin-right:6px;background:#fff;border-radius:4px}
+.rot{font-size:0.8125rem;color:var(--mut);font-weight:600}
+.bn-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#111 0%,#2b2415 60%,#6b5420 100%)}
+.bn-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bn-prev span{position:absolute;left:12px;right:12px;bottom:8px;color:#fff;font:600 clamp(14px,4vw,20px)/1.15 var(--disp);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.bprev img{width:100%;height:100%;object-fit:cover}
 /* Logos de marcas y «Banner con IA» */
 .logo-campo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.logo-prev{width:112px;height:112px;border-radius:18px;border:1.5px dashed #cfc3a6;background:#111;display:grid;place-items:center;overflow:hidden;flex:none;color:#d9d1bf;font-size:0.8125rem;text-align:center;padding:6px}
+.logo-prev{width:112px;height:112px;border-radius:18px;border:1.5px dashed #cfc3a6;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mut);font-size:0.8125rem;text-align:center;padding:6px}
 .logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
 .ia-campos{display:grid;gap:14px;margin-top:10px}
 .ia-marcas{border:1.5px solid var(--line2);border-radius:14px;padding:10px 14px;display:grid;gap:8px;margin:0}
@@ -416,7 +422,7 @@ tbody tr{transition:background-color .15s}
 input[type=file]{padding:20px 16px;border:2px dashed var(--line2);background:#fbf8ef;min-height:88px;cursor:pointer;color:var(--mut)}
 input[type=file]:hover{border-color:var(--gold-d);background:#fff8e6}
 input[type=file]::file-selector-button{border:0;border-radius:99px;background:linear-gradient(180deg,#26221a,#111);color:#f1d78e;padding:10px 18px;font:600 .875rem var(--body);margin-right:14px;cursor:pointer}
-.bprev{width:62px;height:46px;border-radius:12px;background:linear-gradient(135deg,#111,#2b2415 60%,#6b5420);display:grid;place-items:center;color:var(--gold);font:600 .875rem var(--disp);flex:none}
+.bprev{overflow:hidden;width:62px;height:46px;border-radius:12px;background:linear-gradient(135deg,#111,#2b2415 60%,#6b5420);display:grid;place-items:center;color:var(--gold);font:600 .875rem var(--disp);flex:none}
 .step{display:inline-flex;align-items:center;border:1.5px solid var(--gold);border-radius:99px;background:var(--bg);padding:3px}
 .step button{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:#f1d78e;font-size:1.25rem;line-height:1}
 .step button:active{transform:scale(.9)}
@@ -809,7 +815,7 @@ function vistaLogin(msg){
   $('#acc').hidden=true;$('#nav').hidden=true;$('#bar').hidden=true;document.body.classList.add('sin-sesion');document.title='Panel Distrisander';
   $('#app').innerHTML=MARCA_LOGIN+'<div class="login card"><h2>Entrar</h2>'+(msg?'<div class="warn">'+esc(msg)+'</div>':'')
     +'<form class="fld" id="fLogin"><label>Usuario<select id="lUser"><option value="juancarlos">Juan Carlos (gerente)</option><option value="kevin">Kevin (administrador)</option></select></label>'
-    +'<label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="4 a 6 números"></label>'
+    +'<label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="Tu PIN"></label>'
     +'<div id="lErr"></div><button class="btn" id="lGo" type="submit">Entrar</button></form>'
     +'<p class="mut" style="margin-top:14px">¿Primera vez como administrador? <a href="#" id="primera">Crear mi PIN con la clave de instalación</a></p></div>';
   if(window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(function(){var pf=$('#lPin');if(pf)pf.focus()},60);   // en escritorio el cursor ya queda en el PIN
@@ -829,13 +835,13 @@ function vistaLogin(msg){
 function vistaPrimera(){
   $('#app').innerHTML=MARCA_LOGIN+'<div class="login card"><h2>Primera vez</h2><p class="mut">Solo el administrador (Kevin). La clave de instalación es la que mostró <b>INSTALAR()</b> en Apps Script; sirve una sola vez.</p>'
     +'<form class="fld" id="fPri"><label>Clave de instalación<input id="pCod" autocomplete="off" maxlength="20"></label>'
-    +'<label>Tu PIN nuevo (4 a 6 números)<input id="pPin" type="password" inputmode="numeric" maxlength="6"></label>'
+    +'<label>Tu PIN nuevo (6 números)<input id="pPin" type="password" inputmode="numeric" maxlength="6"></label>'
     +'<label>Repite el PIN<input id="pPin2" type="password" inputmode="numeric" maxlength="6"></label><div id="pErr"></div>'
     +'<button class="btn" type="submit">Crear PIN y entrar</button></form><p class="mut" style="margin-top:14px"><a href="#" id="volver">Volver</a></p></div>';
   $('#volver').addEventListener('click',function(e){e.preventDefault();vistaLogin()});
   $('#fPri').addEventListener('submit',function(e){
     e.preventDefault();var a=$('#pPin').value.trim(),b=$('#pPin2').value.trim();
-    if(!/^\d{4,6}$/.test(a)){marcar($('#pPin'));return}
+    if(!/^\d{6}$/.test(a)){marcar($('#pPin'));return}
     if(a!==b){marcar($('#pPin2'));$('#pErr').innerHTML='<div class="err">Los dos PIN no coinciden.</div>';return}
     api('configurarPin',{usuario:'kevin',nuevo:a,claveInstalacion:$('#pCod').value.trim()}).then(function(r){
       if(!r||!r.ok){$('#pErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo crear el PIN.')+'</div>';return}
@@ -863,6 +869,7 @@ function arrancar(){
   Promise.all([cargarVendedores(),cargarPedidos()]).then(function(){VISTOS=pendientes();pintarTabs();vista()});
   pintarTabs();vista();
   setTimeout(function(){revisarActualizacion(true)},3000);
+  api('listarMarcasBanners',{}).then(function(r){if(r&&r.ok)return cargarLogos(r.marcas).then(function(){if(S.token&&S.tab==='pedidos'&&$('#ov').hidden)vista()})}).catch(function(){});
   cargarZonas().then(function(cambio){if(cambio&&$('#ov').hidden&&['productos','reportes','enlaces','ajustes'].indexOf(S.tab)>=0)vista()});
   var visto='1';try{visto=localStorage.getItem('ds_tour')}catch(e){}
   if(!visto&&!/[?&]pruebas=1/.test(location.search))setTimeout(recorrido,1200);
@@ -876,7 +883,7 @@ function rangoMarca(m){var k=String(m==null?'':m).trim().toLowerCase();return k=
 function cmpMarca(a,b){return rangoMarca(a)-rangoMarca(b)||(rangoMarca(a)===2?String(a).localeCompare(String(b),'es'):0)}
 /* Agrupa las líneas de un pedido por marca, en ese orden: [{marca, lineas:[…]}] */
 function porMarca(lineas){var g={};(lineas||[]).forEach(function(l){var m=l.marca||'Otros';(g[m]=g[m]||[]).push(l)});return Object.keys(g).sort(cmpMarca).map(function(m){return {marca:m,lineas:g[m]}})}
-function lineasHtml(p,fn){var out=[];porMarca(p.lineas).forEach(function(g){out.push('<div class="mgrp"><b>'+esc(g.marca)+'</b><span>'+g.lineas.length+(g.lineas.length===1?' producto':' productos')+'</span></div>');g.lineas.forEach(function(l){out.push(fn(l))})});return out}
+function lineasHtml(p,fn){var out=[];porMarca(p.lineas).forEach(function(g){out.push('<div class="mgrp"><b>'+logoChip(g.marca)+esc(g.marca)+'</b><span>'+g.lineas.length+(g.lineas.length===1?' producto':' productos')+'</span></div>');g.lineas.forEach(function(l){out.push(fn(l))})});return out}
 function pintarTabsSencillo(n){
   var aqui=['inventario','reportes','vendedores'].indexOf(S.tab)>=0?'inicio':['inicio','pedidos','productos','enlaces'].indexOf(S.tab)>=0?S.tab:'mas';
   var h=MENU_SENCILLO.map(function(m){var on=aqui===m[0];
@@ -901,9 +908,13 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.7',SERVIDOR_MIN='2026.12.6';
+var VERSION_PANEL='2026.12.8',SERVIDOR_MIN='2026.12.7';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.8',f:'7 de diciembre de 2026',t:'Imagen en las ofertas, logos de marca y PIN por rol',items:[
+  ['nuevo','En «Nueva oferta» se sube la imagen del banner y se ve cómo queda.'],
+  ['mejora','Los logos de las marcas salen en Marcas, pedidos y vendedores.'],
+  ['mejora','PIN: gerente y administrador 6 números; vendedores 4.']]},
  {v:'2026.12.7',f:'7 de diciembre de 2026',t:'Más seguro, ofertas a tu medida y vendedores en orden',items:[
   ['nuevo','El panel se cierra solo después de 30 minutos sin usarlo.'],
   ['nuevo','Ofertas y marcas: crea cada oferta con su motivo; el prompt de banner con IA pregunta el motivo o temática.'],
@@ -1132,7 +1143,7 @@ function pedidosSencillo(){
   h+=lista.length?'<div class="s-lista">'+lista.map(function(p){
     return '<article class="s-card" data-id="'+esc(p.id)+'"><div class="s-fila"><b>'+esc(p.negocio)+'</b><span class="s-plata">'+cop(p.total)+'</span></div>'
       +'<small>'+burbuja(p.vendedor,nombreVend(p.vendedor))+' '+cuando(p.fecha)+'</small>'
-      +'<div class="s-marcas">'+porMarca(p.lineas).map(function(g){return '<span>'+esc(g.marca)+' · '+g.lineas.length+'</span>'}).join('')+'</div>'
+      +'<div class="s-marcas">'+porMarca(p.lineas).map(function(g){return '<span>'+logoChip(g.marca)+esc(g.marca)+' · '+g.lineas.length+'</span>'}).join('')+'</div>'
       +(ant?'<span class="pill p-'+esc(p.estado)+'">'+esc(p.estado.replace('_',' ').toLowerCase())+'</span>':'')
       +'<button type="button" class="s-btn'+(ant?'':' fuerte')+'" data-ver="'+esc(p.id)+'">'+(ant?'Ver pedido':'Revisar y aprobar')+'</button></article>'}).join('')+'</div>'
     :vacio('i-check',ant?'No hay pedidos anteriores':'Todo al día',ant?'Aquí quedan los pedidos aprobados y rechazados.':'No hay pedidos esperando tu respuesta.');
@@ -1661,7 +1672,7 @@ function marcasVendedor(id){
     modal('<div class="row"><h2 class="g" style="margin:0">Marcas de '+esc(v.nombre)+'</h2><button class="btn s mini" id="cerr" type="button">Cerrar</button></div>'
       +'<p class="mut">Elige qué marcas ve y puede vender este vendedor en su catálogo. Una marca desactivada no la ve nadie (se activa en Ofertas y marcas).</p>'
       +'<div class="mv-lista"><label><input type="checkbox" id="mvTodas"'+(todas?' checked':'')+'><span><b>Todas las marcas activas</b> (lo normal)</span></label>'
-      +ms.map(function(m,i){var off=m.activa===false;return '<label><input type="checkbox" class="mvM" data-m="'+esc(m.marca)+'"'+((sel[m.marca.toLowerCase()]&&!todas)?' checked':'')+(todas||off?' disabled':'')+'><span>'+esc(m.marca)+(off?' <span class="pill m">desactivada</span>':'')+'</span></label>'}).join('')+'</div>'
+      +ms.map(function(m,i){var off=m.activa===false;return '<label><input type="checkbox" class="mvM" data-m="'+esc(m.marca)+'"'+((sel[m.marca.toLowerCase()]&&!todas)?' checked':'')+(todas||off?' disabled':'')+'><span>'+logoChip(m.marca)+esc(m.marca)+(off?' <span class="pill m">desactivada</span>':'')+'</span></label>'}).join('')+'</div>'
       +'<div id="mvErr" role="alert"></div><div class="row"><button class="btn" id="mvOk" type="button">Guardar</button><button class="btn s" id="mvNo" type="button">Cancelar</button></div>');
     $('#cerr').onclick=cerrar;$('#mvNo').onclick=cerrar;
     $('#mvTodas').onchange=function(){var on=this.checked;document.querySelectorAll('.mvM').forEach(function(x){var off=ms.filter(function(m){return m.marca===x.dataset.m})[0].activa===false;x.disabled=on||off;if(on)x.checked=false})};
@@ -1753,13 +1764,13 @@ function perfilVendedor(id){
   }).catch(function(){$('#sheet').insertAdjacentHTML('beforeend','<div class="err">No pudimos cargar los datos.</div>')});
 }
 function formPin(id){
-  var propio=id==='juancarlos'&&S.rol!=='administrador'?'':'';
-  modal('<h2>PIN de '+esc(nombreVend(id))+'</h2><p class="mut">De 4 a 6 números. Se cierran sus sesiones anteriores.</p><form class="fld" id="fP"><label>PIN nuevo<input id="pN" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label>Repite el PIN<input id="pN2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><div id="pE"></div>'
+  var largo=(id==='juancarlos'||id==='kevin')?6:4;     // gerente y administrador 6; vendedores 4
+  modal('<h2>PIN de '+esc(nombreVend(id))+'</h2><p class="mut">'+largo+' números. Se cierran sus sesiones anteriores.</p><form class="fld" id="fP"><label>PIN nuevo<input id="pN" type="password" inputmode="numeric" maxlength="'+largo+'" autocomplete="new-password"></label><label>Repite el PIN<input id="pN2" type="password" inputmode="numeric" maxlength="'+largo+'" autocomplete="new-password"></label><div id="pE"></div>'
     +'<div class="row"><button class="btn" type="submit">Guardar PIN</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#no').onclick=cerrar;
   $('#fP').onsubmit=function(e){
     e.preventDefault();var a=$('#pN').value.trim(),b=$('#pN2').value.trim();
-    if(!/^\d{4,6}$/.test(a)){marcar($('#pN'));return}
+    if(a.length!==largo||!/^\d+$/.test(a)){marcar($('#pN'));$('#pE').innerHTML='<div class="err">El PIN debe tener '+largo+' números.</div>';return}
     if(a!==b){marcar($('#pN2'));$('#pE').innerHTML='<div class="err">Los dos PIN no coinciden.</div>';return}
     api('configurarPin',{usuario:id,nuevo:a},nuevaLlave()).then(function(r){if(!r||!r.ok){$('#pE').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}cerrar();toast('PIN guardado');vista()});
   };
@@ -2132,7 +2143,7 @@ function vistaAjustes(){
       +'<div class="card aj"><h3>Zonas y listas de precios</h3><div class="mut">Agrega o quita listas, ponles nombre y escribe las ciudades que cubren. El nombre se ve en enlaces, productos, reportes y pedidos.</div>'
         +ORDEN_LISTAS.map(function(l){var z=ZONAS[l]||{nombre:nl(l),ciudades:[]},cs=z.ciudades||[],pu=z.pueblos||[];return '<div class="fila"><div class="g"><b>'+esc(z.nombre)+'</b><div class="mut">'+(cs.length||pu.length?esc(cs.slice(0,4).join(', '))+(cs.length>4?' y '+(cs.length-4)+' más':'')+(pu.length?(cs.length?' · ':'')+pu.length+(pu.length===1?' pueblo':' pueblos'):''):(l==='5'?'Todas las ciudades':'Sin ciudades escritas'))+'</div></div></div>'}).join('')
         +'<div class="acciones" style="position:static;background:none;padding:10px 0 0"><button class="btn" id="zEdit" type="button">Editar listas, ciudades y pueblos</button></div></div>'
-      +'<div class="card aj"><h3>Cambiar mi PIN</h3><div class="mut">Lleva de 4 a 6 números. Al cambiarlo se cierran tus otras sesiones.</div><form class="fld" id="fC"><div class="two"><label>PIN actual<input id="cA" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><label>PIN nuevo<input id="cN" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div><button class="btn mini" type="submit" style="justify-self:start">Cambiar PIN</button></form></div>'
+      +'<div class="card aj"><h3>Cambiar mi PIN</h3><div class="mut">Lleva 6 números. Al cambiarlo se cierran tus otras sesiones.</div><form class="fld" id="fC"><div class="two"><label>PIN actual<input id="cA" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><label>PIN nuevo<input id="cN" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div><button class="btn mini" type="submit" style="justify-self:start">Cambiar PIN</button></form></div>'
       +'<div class="card aj"><h3>Avisos y sonido</h3><div class="mut">Cuando llega un pedido nuevo. Los avisos del navegador funcionan mientras el panel esté abierto, aunque estés en otra pestaña.</div>'
         +'<div class="fila"><div class="g"><b>Avisos del navegador</b><div class="mut" id="avEst"></div></div><button class="btn mini" id="avBtn" type="button"></button></div>'
         +'<div class="fila"><div class="g"><b>Sonidos</b><div class="mut">Un tono suave al llegar un pedido y al aprobar.</div></div><div class="acc"><button class="btn s mini" id="sonPrueba" type="button">Probar</button><button class="btn mini" id="sonBtn" type="button"></button></div></div></div>'
@@ -2560,7 +2571,7 @@ function vistaMarcas(){
   $('#app').innerHTML='<h2>Ofertas y marcas</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
   api('listarMarcasBanners',{}).then(function(r){
     if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudieron leer.')+'</div>';return}
-    MB={marcas:r.marcas,banners:r.banners,puedeMarcas:r.puedeMarcas};pintarMarcas();
+    MB={marcas:r.marcas,banners:r.banners,puedeMarcas:r.puedeMarcas};return cargarLogos(r.marcas).then(function(){if(S.tab==='marcas')pintarMarcas()});
   }).catch(function(){$('#app').innerHTML='<div class="err">No pudimos conectar.</div>'});
 }
 function pintarMarcas(){
@@ -2568,12 +2579,13 @@ function pintarMarcas(){
   var vigente=function(b){return b.activo&&(!b.desde||b.desde<=hoy)&&(!b.hasta||b.hasta>=hoy)};
   var h='<div class="row"><h2 class="g">Ofertas y promociones</h2><button class="btn mini" id="nuevoB">Nueva oferta</button></div><p class="mut">Salen rotando arriba del catálogo. Toca una para cambiarla. No se borran: se apagan.</p><p style="margin:0 0 12px"><button class="btn s" id="bannerIA" type="button">'+iconoSvg('i-copy')+'Prompt para banner con IA</button></p>';
   h+=MB.banners.length?MB.banners.map(function(b){
-    return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta">'+(b.motivo?'<span class="pill w">'+esc(b.motivo)+'</span>':'')+'<span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>'+esc(b.imagen)+'</span>':'')+'</div></div>'
+    return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"'+(b.imagen?' data-img="'+esc(b.imagen)+'"':'')+'><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta">'+(b.motivo?'<span class="pill w">'+esc(b.motivo)+'</span>':'')+'<span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>con imagen</span>':'')+'</div></div>'
       +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay ofertas','Crea la primera con «Nueva oferta».');
   h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+'<p class="mut">Con «Activa» la marca sale en los catálogos. «Desactivada» la oculta en todos (los productos no se borran). Qué marcas ve cada vendedor se elige en Vendedores → «Marcas».'+(MB.puedeMarcas?'':' Solo el administrador crea marcas y cambia logos.')+'</p>';
   h+=MB.marcas.map(function(m){
-    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="av2'+(m.logoDatos?' conlogo':'')+'" aria-hidden="true">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logoDatos?'<span>con logo</span>':(m.logo&&!/^drive:/.test(m.logo)?'<span>logo '+esc(m.logo)+'</span>':'<span>sin logo</span>'))+'</div></div><div class="acc"><button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
+    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="av2'+(logoDe(m.marca)?' conlogo':'')+'" aria-hidden="true">'+(logoDe(m.marca)?'<img alt="" src="'+esc(logoDe(m.marca))+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(logoDe(m.marca)?'':'<span class="pill w">falta el logo</span>')+'</div></div><div class="acc"><button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
   $('#app').innerHTML=h;
+  miniaturasBanner();
   $('#app').onclick=function(e){
     if(e.target.closest('#nuevoB'))return formBanner();
     if(e.target.closest('#bannerIA'))return bannerIA();
@@ -2591,6 +2603,52 @@ function alternarMarca(btn){
     m.activa=r.activa;toast(r.message);SON.ok();pintarMarcas();
   }).catch(function(){btn.disabled=false;toast('No pudimos conectar')});
 }
+/* ——— Logos de las marcas: el subido desde el panel o, si no, el que ya tiene el catálogo publicado ——— */
+var LOGOS={};
+function claveMarca(n){return String(n||'').trim().toLowerCase()}
+function logoDe(n){return LOGOS[claveMarca(n)]||''}
+function logoChip(n){var u=logoDe(n);return u?'<img class="mlg" alt="" src="'+esc(u)+'">':''}
+function cargarLogos(marcas){
+  return Promise.all((marcas||[]).map(function(m){
+    var k=claveMarca(m.marca);
+    if(m.logoDatos){LOGOS[k]=m.logoDatos;return null}
+    var u='../catalogo/img/marcas/'+((m.logo&&!/^drive:/.test(m.logo))?m.logo:slugTxt(m.marca,60)+'.png');
+    return new Promise(function(ok){var im=new Image();im.onload=function(){LOGOS[k]=u;ok()};im.onerror=function(){delete LOGOS[k];ok()};im.src=u});
+  }));
+}
+
+/* ——— Imagen del banner: se reduce en el celular antes de subirla ——— */
+function reducirBanner(file){
+  return new Promise(function(ok,no){
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type))return no(new Error('Usa una imagen PNG, JPG o WEBP.'));
+    if(file.size>15*1024*1024)return no(new Error('La imagen es muy pesada (máximo 15 MB).'));
+    var fr=new FileReader();
+    fr.onerror=function(){no(new Error('No se pudo leer la imagen.'))};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){no(new Error('La imagen está dañada o no se puede abrir.'))};
+      im.onload=function(){
+        function hacer(max,q){
+          var k=Math.min(1,max/im.naturalWidth),cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));
+          var g=cv.getContext('2d');g.fillStyle='#111';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+          return cv.toDataURL('image/jpeg',q)}
+        var d=hacer(1600,.85);if(d.length>900000)d=hacer(1600,.7);if(d.length>900000)d=hacer(1100,.7);
+        if(d.length>900000)no(new Error('La imagen sigue muy pesada. Prueba con otra.'));else ok(d)};
+      im.src=fr.result};
+    fr.readAsDataURL(file)})
+}
+function imagenDeBanner(ref){
+  var x=/^drive:([\w-]+)$/.exec(ref||'');
+  if(x)return api('leerImagen',{id:x[1]}).then(function(r){return r&&r.ok?r.datos:''}).catch(function(){return ''});
+  return Promise.resolve(ref?'../catalogo/img/banners/'+ref:'');
+}
+function miniaturasBanner(){
+  [].forEach.call(document.querySelectorAll('.bprev[data-img]'),function(el){
+    imagenDeBanner(el.dataset.img).then(function(src){if(!src)return;var im=new Image();im.alt='';im.onload=function(){el.textContent='';el.appendChild(im)};im.src=src});
+  });
+}
+
 var MOTIVOS=['Descuento','Producto nuevo','Temporada','Día de la Madre','Amor y Amistad','Navidad','Aniversario'];
 function chipsMotivo(campo){return '<div class="chips mot" data-campo="'+campo+'" role="group" aria-label="Motivos sugeridos">'+MOTIVOS.map(function(m){return '<button type="button" class="chip">'+m+'</button>'}).join('')+'</div>'}
 function activarChipsMotivo(){[].forEach.call(document.querySelectorAll('#ov .chips.mot'),function(c){c.onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=document.getElementById(c.dataset.campo);i.value=b.textContent;i.dispatchEvent(new Event('input',{bubbles:true}))}})}
@@ -2600,17 +2658,38 @@ function formBanner(orden){
   modal('<div class="row"><h2 class="g" style="margin:0">'+(nuevo?'Nueva oferta':'Editar oferta')+'</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
     +'<form class="fld" id="fB"><label>¿Qué quieres anunciar?<input id="bTit" value="'+esc(b.titulo)+'" maxlength="80" placeholder="Ej. 10 % en shampoos esta semana"></label>'
     +'<label>Motivo o temática (opcional)<input id="bMot" value="'+esc(b.motivo)+'" maxlength="30" placeholder="Ej. Descuento"></label>'+chipsMotivo('bMot')
-    +'<label>Imagen (opcional, nombre del archivo)<input id="bImg" value="'+esc(b.imagen)+'" maxlength="60" placeholder="oferta.jpg"></label>'
+    +'<div class="fld" style="margin:0"><span class="rot">Imagen del banner (opcional)</span><div class="bn-prev"><div id="bPrev"></div><span id="bPrevT"></span></div>'
+    +'<input type="hidden" id="bImg" value="'+esc(b.imagen)+'"><input type="file" id="bFile" accept="image/png,image/jpeg,image/webp" hidden>'
+    +'<div class="row"><button class="btn s" type="button" id="bSub">'+iconoSvg('i-plus')+'<span>Subir imagen</span></button><button class="btn s mini" type="button" id="bQuit" hidden>Quitar imagen</button></div>'
+    +'<p class="mut" id="bNota" style="margin:0" aria-live="polite">La que hiciste con la IA (JPG o PNG, horizontal). El texto lo escribe el catálogo encima, como se ve arriba.</p></div>'
     +'<div class="two"><label>Desde<input type="date" id="bDes" value="'+esc(b.desde)+'"></label><label>Hasta<input type="date" id="bHas" value="'+esc(b.hasta)+'"></label></div>'
     +'<label>Estado<select id="bAct"><option value="1"'+(b.activo?' selected':'')+'>Activo</option><option value="0"'+(b.activo?'':' selected')+'>Apagado</option></select></label>'
     +'<p class="mut">Dejar una fecha vacía significa «sin límite». El banner se muestra solo dentro de sus fechas.</p><div id="bErr"></div>'
     +'<div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#cerr').onclick=cerrar;$('#no').onclick=cerrar;activarChipsMotivo();
+  var nueva='';
+  var verImagen=function(src){
+    var p=$('#bPrev');if(!p)return;p.innerHTML='';
+    var hay=function(v){$('#bQuit').hidden=!v;$('#bSub').querySelector('span').textContent=v?'Cambiar imagen':'Subir imagen'};
+    hay(!!src);if(!src)return;
+    var im=new Image();im.alt='Imagen del banner';im.onerror=function(){im.remove();hay(false)};im.src=src;p.appendChild(im);
+  };
+  var verTitulo=function(){$('#bPrevT').textContent=$('#bTit').value||'Aquí va tu texto'};
+  $('#bTit').addEventListener('input',verTitulo);verTitulo();
+  imagenDeBanner(b.imagen).then(function(src){if(!nueva&&$('#bImg')&&$('#bImg').value===b.imagen)verImagen(src)});
+  $('#bSub').onclick=function(){$('#bFile').click()};
+  $('#bFile').onchange=function(){
+    var f=this.files&&this.files[0];this.value='';if(!f)return;
+    $('#bNota').textContent='Preparando la imagen…';
+    reducirBanner(f).then(function(d){nueva=d;verImagen(d);$('#bNota').textContent='Lista. Toca «Guardar» para publicarla.'})
+      .catch(function(e){$('#bNota').innerHTML='<span style="color:var(--bad);font-weight:600">'+esc(e.message)+'</span>'});
+  };
+  $('#bQuit').onclick=function(){nueva='';$('#bImg').value='';verImagen('');$('#bNota').textContent='Sin imagen: sale con el fondo negro y dorado.'};
   $('#fB').onsubmit=function(e){
     e.preventDefault();var s=this.querySelector('button[type=submit]');s.disabled=true;
-    api('guardarBanner',{banner:{orden:b.orden,titulo:$('#bTit').value,motivo:$('#bMot').value,imagen:$('#bImg').value.trim(),desde:$('#bDes').value,hasta:$('#bHas').value,activo:$('#bAct').value==='1'},crear:nuevo},nuevaLlave()).then(function(r){
+    api('guardarBanner',{banner:{orden:b.orden,titulo:$('#bTit').value,motivo:$('#bMot').value,imagen:$('#bImg').value.trim(),desde:$('#bDes').value,hasta:$('#bHas').value,activo:$('#bAct').value==='1'},imagenNueva:nueva||undefined,crear:nuevo},nuevaLlave()).then(function(r){
       s.disabled=false;
-      if(!r||!r.ok){var m={titulo:'#bTit',imagen:'#bImg',desde:'#bDes',hasta:'#bHas'}[r&&r.campo];if(m)marcar($(m));$('#bErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}
+      if(!r||!r.ok){var m={titulo:'#bTit',imagen:'#bSub',desde:'#bDes',hasta:'#bHas'}[r&&r.campo];if(m)marcar($(m));$('#bErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}
       cerrar();toast(r.message);vistaMarcas();
     }).catch(function(){s.disabled=false;$('#bErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
@@ -2622,9 +2701,9 @@ function formMarca(nombre){
     +'<form class="fld" id="fM2"><label>Nombre de la marca<input id="mNom" value="'+esc(m.marca)+'" maxlength="40" '+(nueva?'':'readonly')+'></label>'
     +'<label>Descripción corta (opcional)<input id="mDes" value="'+esc(m.descripcion)+'" maxlength="80" placeholder="Ej. Maquillaje"></label>'
     +'<label>Orden en el catálogo<input id="mOrd" value="'+m.orden+'" inputmode="numeric"></label>'
-    +'<div class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logo de la marca</span><div class="logo-campo"><div class="logo-prev" id="mLogPrev" role="img" aria-label="Vista previa del logo">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':'Sin logo')+'</div>'
+    +'<div class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logo de la marca</span><div class="logo-campo"><div class="logo-prev" id="mLogPrev" role="img" aria-label="Vista previa del logo">'+(logoDe(m.marca)?'<img alt="" src="'+esc(logoDe(m.marca))+'">':'Sin logo')+'</div>'
     +'<div style="display:grid;gap:8px;min-width:0;flex:1 1 200px"><input type="hidden" id="mLog" value="'+esc(m.logo)+'"><input type="file" id="mFile" accept="image/png,image/jpeg,image/webp" hidden>'
-    +'<button class="btn s mini" type="button" id="mSub"'+(nueva?' disabled':'')+'>'+(m.logoDatos?'Cambiar logo':'Subir logo')+'</button>'
+    +'<button class="btn s mini" type="button" id="mSub"'+(nueva?' disabled':'')+'>'+(logoDe(m.marca)?'Cambiar logo':'Subir logo')+'</button>'
     +'<p class="mut" id="mNota" style="margin:0" aria-live="polite">'+(nueva?'Guarda la marca primero y luego podrás subir su logo.':'PNG con fondo transparente, de 600 px de ancho o más (se reduce solo a 800 px). También sirve JPG o WEBP.')+'</p></div></div></div>'
     +'<div id="mErr"></div><div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#cerr').onclick=cerrar;$('#no').onclick=cerrar;
@@ -2673,6 +2752,7 @@ function subirLogoDeMarca(marca,file){
       if(!r||!r.ok){var msj=(r&&r.message)||'No se pudo subir el logo.';if(/Acción no reconocida/.test(msj))msj='El servidor todavía no tiene esta función: hay que publicar la versión 2026.11.15 (avisa a Kevin).';nota.innerHTML='<span style="color:var(--bad);font-weight:600">'+esc(msj)+'</span>';return}
       var x=MB.marcas.filter(function(y){return y.marca===marca})[0];
       if(x){x.logo=r.logo;x.logoDatos=d}
+      LOGOS[claveMarca(marca)]=d;
       if($('#mLog'))$('#mLog').value=r.logo;
       if($('#mLogPrev'))$('#mLogPrev').innerHTML='<img alt="" src="'+esc(d)+'">';
       if(b)b.textContent='Cambiar logo';
@@ -2731,11 +2811,11 @@ function bannerIA(){
   if(IA.marcas===null)IA.marcas=MB.marcas.map(function(m){return m.marca});
   var sel=function(){return MB.marcas.filter(function(m){return IA.marcas.indexOf(m.marca)>=0})};
   modal('<div class="row"><h2 class="g" style="margin:0">Banner con IA</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
-    +'<p class="mut">Copia el prompt, pégalo en tu IA de imágenes (ChatGPT, Gemini…) y adjunta los logos de más abajo. Cuando tengas la imagen, pásasela a Kevin (o guárdala en el Drive «05 Banners y promociones») y aquí crea el banner con el nombre del archivo.</p>'
+    +'<p class="mut">Copia el prompt, pégalo en tu IA de imágenes (ChatGPT, Gemini…) y adjunta los logos de más abajo. Cuando tengas la imagen, toca «Nueva oferta» y súbela.</p>'
     +'<div class="ia-campos" id="iaCampos">'
     +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿Cuál es el motivo o temática?</span><input id="iaMot" maxlength="60" placeholder="Ej. Día de la Madre"></label>'+chipsMotivo('iaMot')
     +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿Qué se anuncia? (opcional)</span><textarea id="iaTema" rows="2" maxlength="200" placeholder="Ej. 10 % en shampoos esta semana"></textarea></label>'
-    +'<fieldset class="ia-marcas"><legend>Marcas que salen en el banner</legend>'+(MB.marcas.length?MB.marcas.map(function(m,i){return '<label><input type="checkbox" data-iam="'+i+'"'+(IA.marcas.indexOf(m.marca)>=0?' checked':'')+'>'+esc(m.marca)+(m.descripcion?' <span class="mut">· '+esc(m.descripcion)+'</span>':'')+'</label>'}).join(''):'<span class="mut">Todavía no hay marcas.</span>')+'</fieldset>'
+    +'<fieldset class="ia-marcas"><legend>Marcas que salen en el banner</legend>'+(MB.marcas.length?MB.marcas.map(function(m,i){return '<label><input type="checkbox" data-iam="'+i+'"'+(IA.marcas.indexOf(m.marca)>=0?' checked':'')+'>'+logoChip(m.marca)+esc(m.marca)+(m.descripcion?' <span class="mut">· '+esc(m.descripcion)+'</span>':'')+'</label>'}).join(''):'<span class="mut">Todavía no hay marcas.</span>')+'</fieldset>'
     +'<div class="two"><label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Estilo</span><select id="iaEst"><option value="elegante">Elegante: negro y dorado</option><option value="claro">Claro y fresco: crema y dorado</option><option value="festivo">Festivo: destellos y confeti</option></select></label>'
     +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logos</span><select id="iaLog"><option value="ia">La IA coloca los logos adjuntos</option><option value="fondo">Solo el fondo: yo pongo los logos</option></select></label></div></div>'
     +'<h3 style="margin:18px 0 6px">Prompt</h3><textarea class="ia-prompt" id="iaTxt" readonly aria-label="Prompt para la IA"></textarea>'
@@ -2752,7 +2832,8 @@ function bannerIA(){
     h+='<div class="adj-t" style="margin-top:6px">Logos de las marcas</div><div class="adj-f">';
     if(!ms.length)h+='<span class="mut">No elegiste marcas.</span>';
     ms.forEach(function(m){
-      if(m.logoDatos)h+='<a class="btn s mini" download="logo-'+esc(slugTxt(m.marca))+'.'+extDe(m.logoDatos)+'" href="'+esc(m.logoDatos)+'">'+esc(m.marca)+'</a>';
+      var u=m.logoDatos||logoDe(m.marca);
+      if(u)h+='<a class="btn s mini" download="logo-'+esc(slugTxt(m.marca))+'.'+(m.logoDatos?extDe(m.logoDatos):'png')+'" href="'+esc(u)+'">'+logoChip(m.marca)+esc(m.marca)+'</a>';
       else h+='<span class="pill w">Falta el logo de '+esc(m.marca)+'</span>'+(MB.puedeMarcas?'<button class="btn mini" type="button" data-sub="'+esc(m.marca)+'">Subir logo</button>':'<span class="mut">(lo sube el administrador)</span>');
     });
     h+='</div></div>';$('#iaAdj').innerHTML=h;

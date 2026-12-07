@@ -113,7 +113,7 @@ function entrar(msg){
   cerrarHoja();$('#arriba').innerHTML='';
   $('#app').innerHTML='<h1>Fotos de productos</h1><p class="mut">Entra con tu PIN para tomar y subir las fotos.</p><form class="card" id="f">'+(msg?'<div class="err">'+esc(msg)+'</div>':'')
     +'<label>Quién eres<select id="u"><option value="fotos">Encargado de las fotos</option><option value="juancarlos">Juan Carlos</option><option value="kevin">Kevin</option></select></label>'
-    +'<label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 a 6 números"></label><div id="e" role="alert"></div><button class="btn" id="go" type="submit">Entrar</button></form>';
+    +'<label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Tu PIN"></label><div id="e" role="alert"></div><button class="btn" id="go" type="submit">Entrar</button></form>';
   $('#f').onsubmit=function(ev){
     ev.preventDefault();var pin=$('#pin').value.trim(),b=$('#go');
     if(!/^\d{4,6}$/.test(pin)){$('#e').innerHTML='<div class="err">El PIN son de 4 a 6 números.</div>';$('#pin').focus();return}
