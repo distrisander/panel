@@ -884,9 +884,12 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.4',SERVIDOR_MIN='2026.12.3';
+var VERSION_PANEL='2026.12.5',SERVIDOR_MIN='2026.12.4';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.5',f:'6 de diciembre de 2026',t:'Cerrar sesión en el celular y mejoras del catálogo',items:[
+  ['nuevo','En «Más» (celular) hay un botón «Cerrar sesión».'],
+  ['cambio','Catálogo: los tonos dicen «Tono 4», ya no repite «Unidad» y cada marca muestra su logo (Pantera Celeste y Kerasolis).']]},
  {v:'2026.12.4',f:'6 de diciembre de 2026',t:'Enlaces más compactos y colores por vendedor',items:[
   ['cambio','En Enlaces, Enviar, Copiar y Ver van en una sola fila y los botones ya no se ven gigantes en el computador.'],
   ['nuevo','Cada vendedor tiene una burbuja de color en Enlaces, Pedidos y Vendedores. El color se cambia en Ajustes y lo ven igual todos.']]},
@@ -1088,7 +1091,7 @@ function pintarInicio(){
 }
 function vistaMas(){
   var ops=[['marcas','i-marcas','Marcas y portada','Qué marcas se muestran y los avisos del catálogo'],['precios','i-percent','Listas de precios','Cómo se calcula cada precio'],['revision','i-note','Preguntas del listado','Dudas de productos por confirmar'],['ajustes','i-ajustes','Ajustes y mi PIN','Pedido mínimo, descuentos y tu clave'],['registro','i-registro','Historial','Quién cambió qué y cuándo']];
-  $('#app').innerHTML='<div class="ini-hola"><h2>Más opciones</h2><p>Cosas que se usan de vez en cuando.</p></div><div class="bento">'+ops.map(function(o){return '<button type="button" class="bt ancha" data-ir="'+o[0]+'"><span class="bi">'+iconoSvg(o[1])+'</span><span class="tx"><b>'+o[2]+'</b><small>'+o[3]+'</small></span></button>'}).join('')+'</div>';
+  $('#app').innerHTML='<div class="ini-hola"><h2>Más opciones</h2><p>Cosas que se usan de vez en cuando.</p></div><div class="bento">'+ops.map(function(o){return '<button type="button" class="bt ancha" data-ir="'+o[0]+'"><span class="bi">'+iconoSvg(o[1])+'</span><span class="tx"><b>'+o[2]+'</b><small>'+o[3]+'</small></span></button>'}).join('')+'<button type="button" class="bt ancha js-salir"><span class="bi">'+iconoSvg('i-salir')+'</span><span class="tx"><b>Cerrar sesión</b><small>Salir del panel en este equipo</small></span></button></div>';
   $('#app').onclick=function(e){var b=e.target.closest('[data-ir]');if(b)irA(b.dataset.ir)};
 }
 
