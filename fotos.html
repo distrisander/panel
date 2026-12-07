@@ -77,7 +77,7 @@ input,select{display:block;width:100%;margin-top:6px;min-height:48px;border:1.5p
 var API='https://script.google.com/macros/s/AKfycbwo0_mg4rXAew1Sb1abzeFUD99gw8X65bDqizjIxaVYty60FjzlbSHhQMpOHHJXr2XW0w/exec';
 var CAT_IMG='../catalogo/img/productos/';
 var $=function(q){return document.querySelector(q)};
-var S={token:'',rol:'',delPanel:false,productos:[],subidas:{},reales:{},previas:{},ver:'faltan',marca:'',q:'',actual:null,foto:'',llave:''};
+var S={token:'',rol:'',clave:'',delPanel:false,productos:[],subidas:{},reales:{},previas:{},ver:'faltan',marca:'',q:'',actual:null,foto:'',llave:''};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function sinT(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function tono(t){t=String(t||'').trim();return /^\d+$/.test(t)?'Tono '+t:t}
@@ -85,51 +85,56 @@ function tono(t){t=String(t||'').trim();return /^\d+$/.test(t)?'Tono '+t:t}
 function rango(m){var k=sinT(m).trim();return k==='pantera celeste'?0:k==='kerasolis'?1:2}
 function cmpMarca(a,b){return rango(a)-rango(b)||String(a).localeCompare(String(b),'es')}
 function nuevaLlave(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
-function api(action,data,idem){
+function api(action,data,idem,yaReintento){
   var ctrl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctrl)ctrl.abort()},60000);
   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',cache:'no-store',signal:ctrl?ctrl.signal:undefined,
-    body:JSON.stringify({action:action,data:data||{},idem:idem||undefined,token:S.token})})
-    .then(function(r){return r.text()}).then(function(x){clearTimeout(t);var j=JSON.parse(x);if(j&&j.pinRequerido&&S.token){S.token='';borrar('ds_fotos');entrar('Tu sesión venció. Entra de nuevo con tu PIN.');throw new Error('sesion')}return j},function(e){clearTimeout(t);throw e});
+    body:JSON.stringify({action:action,data:data||{},idem:idem||undefined,token:action==='entrarFotos'?undefined:S.token})})
+    .then(function(r){return r.text()}).then(function(x){clearTimeout(t);var j=JSON.parse(x);
+      if(j&&j.pinRequerido&&S.token&&action!=='cerrarSesion'){
+        S.token='';
+        if(S.delPanel){sinAcceso('Tu sesión del panel venció. Entra al panel de nuevo.',true);throw new Error('sesion')}
+        borrar('ds_fotos');
+        if(S.clave&&!yaReintento)return abrir().then(function(ok){if(!ok)throw new Error('sesion');return api(action,data,idem,true)});
+        sinAcceso();throw new Error('sesion');
+      }
+      return j},function(e){clearTimeout(t);throw e});
 }
 function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function borrar(k){try{localStorage.removeItem(k)}catch(e){}}
 var tAviso;
 function aviso(t){var a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(tAviso);tAviso=setTimeout(function(){a.hidden=true},3500)}
 
-/* Igual que el panel: la sesión se cierra tras 30 minutos sin uso */
+/* Si se entra con la sesión del panel (Juan Carlos o Kevin), se cierra igual que allá: 30 minutos sin uso.
+   Quien entra con el enlace no tiene PIN, así que no se le cierra nada. */
 var INACTIVO_MS=30*60000,K_ACT='ds_panel_act',T_USO=0;
 function marcarUso(){try{localStorage.setItem(K_ACT,String(Date.now()))}catch(e){}}
 function sinUso(){var t=0;try{t=Number(localStorage.getItem(K_ACT))||0}catch(e){}return !!t&&Date.now()-t>INACTIVO_MS}
 function cerrarPorInactividad(){
-  if(!S.token||!sinUso())return false;
-  api('cerrarSesion',{}).catch(function(){});S.token='';borrar('ds_fotos');if(S.delPanel)borrar('ds_panel');
-  entrar('Cerramos la sesión porque pasaron 30 minutos sin uso. Entra de nuevo con tu PIN.');return true;
+  if(!S.token||!S.delPanel||!sinUso())return false;
+  api('cerrarSesion',{}).catch(function(){});S.token='';borrar('ds_panel');
+  sinAcceso('Cerramos la sesión porque pasaron 30 minutos sin uso. Entra al panel de nuevo.',true);return true;
 }
-['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){window.addEventListener(ev,function(){if(!S.token||Date.now()-T_USO<5000)return;if(cerrarPorInactividad())return;T_USO=Date.now();marcarUso()},{passive:true,capture:true})});
+['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){window.addEventListener(ev,function(){if(!S.token||!S.delPanel||Date.now()-T_USO<5000)return;if(cerrarPorInactividad())return;T_USO=Date.now();marcarUso()},{passive:true,capture:true})});
 setInterval(cerrarPorInactividad,30000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')cerrarPorInactividad()});
 
-function entrar(msg){
+function sinAcceso(msg,alPanel){
   cerrarHoja();$('#arriba').innerHTML='';
-  $('#app').innerHTML='<h1>Fotos de productos</h1><p class="mut">Entra con tu PIN para tomar y subir las fotos.</p><form class="card" id="f">'+(msg?'<div class="err">'+esc(msg)+'</div>':'')
-    +'<label>Quién eres<select id="u"><option value="fotos">Encargado de las fotos</option><option value="juancarlos">Juan Carlos</option><option value="kevin">Kevin</option></select></label>'
-    +'<label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Tu PIN"></label><div id="e" role="alert"></div><button class="btn" id="go" type="submit">Entrar</button></form>';
-  $('#f').onsubmit=function(ev){
-    ev.preventDefault();var pin=$('#pin').value.trim(),b=$('#go');
-    if(!/^\d{4,6}$/.test(pin)){$('#e').innerHTML='<div class="err">El PIN son de 4 a 6 números.</div>';$('#pin').focus();return}
-    b.disabled=true;b.textContent='Entrando…';
-    api('verificarPin',{usuario:$('#u').value,pin:pin}).then(function(r){
-      if(!r||!r.ok){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo entrar.')+'</div>';return}
-      S.token=r.token;S.rol=r.rol;S.delPanel=false;marcarUso();try{localStorage.setItem('ds_fotos',JSON.stringify({token:r.token,rol:r.rol}))}catch(e){}
-      cargar();
-    }).catch(function(){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">No pudimos conectar. Revisa tu internet.</div>'});
-  };
+  $('#app').innerHTML='<h1>Fotos de productos</h1><div class="card"><p role="alert" style="margin:0 0 6px;font-weight:600">'+esc(msg||'Para subir fotos abre el enlace que te envió Juan Carlos.')+'</p>'
+    +'<p class="mut" style="margin:0 0 14px">'+(alPanel?'':'Si ya lo abriste y no funciona, pídele el enlace nuevo.')+'</p><a class="btn s" href="index.html" style="text-decoration:none">'+(alPanel?'Ir al panel':'Soy de la administración: ir al panel')+'</a></div>';
 }
-function salir(){api('cerrarSesion',{}).catch(function(){});S.token='';borrar('ds_fotos');entrar()}
+/* Abre la sesión con la clave del enlace. Devuelve true si quedó adentro. */
+function abrir(){
+  var previa=leer('ds_fotos');
+  return api('entrarFotos',{clave:S.clave,pase:(previa&&previa.token)||''}).then(function(r){
+    if(!r||!r.ok){if(r&&r.enlaceInvalido){borrar('ds_fotos');borrar('ds_fotos_k')}sinAcceso((r&&r.message)||'No se pudo entrar.');return false}
+    S.token=r.token;S.rol=r.rol;S.delPanel=false;try{localStorage.setItem('ds_fotos',JSON.stringify({token:r.token,rol:r.rol}))}catch(e){}
+    return true;
+  });
+}
 
 function cargar(){
-  $('#arriba').innerHTML=S.delPanel?'<a href="index.html">Volver al panel</a>':'<button type="button" id="salir">Salir</button>';
-  if($('#salir'))$('#salir').onclick=salir;
+  $('#arriba').innerHTML=S.delPanel?'<a href="index.html">Volver al panel</a>':'';
   $('#app').innerHTML='<p class="mut" role="status">Cargando los productos…</p>';
   var reales=fetch(CAT_IMG+'reales.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []});
   Promise.all([api('listarFotos',{}),reales]).then(function(x){
@@ -141,7 +146,7 @@ function cargar(){
     pintar();
   }).catch(function(e){if(e.message!=='sesion')fallo('No pudimos conectar. Revisa tu internet.')});
 }
-function fallo(m){$('#app').innerHTML='<div class="err" role="alert">'+esc(m)+'</div><button type="button" class="btn" id="otra">Intentar de nuevo</button>';$('#otra').onclick=cargar}
+function fallo(m,otraVez){$('#app').innerHTML='<div class="err" role="alert">'+esc(m)+'</div><button type="button" class="btn" id="otra">Intentar de nuevo</button>';$('#otra').onclick=otraVez||cargar}
 
 function lista(p){return !!(S.subidas[p.codigo]||S.reales[p.codigo])}
 function pintar(){
@@ -231,15 +236,17 @@ function subir(){
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ov').hidden&&!($('#no')&&$('#no').disabled))cerrarHoja()});
 
-/* Entrar: la sesión de las fotos o, para Juan Carlos y Kevin, la que ya tienen abierta en el panel */
-(function(){
-  var f=leer('ds_fotos'),p=leer('ds_panel');
-  if(sinUso()){var viejo=(f&&f.token)||(p&&p.token);if(viejo){S.token=viejo;S.delPanel=!(f&&f.token);cerrarPorInactividad();return}}
-  marcarUso();
-  if(f&&f.token){S.token=f.token;S.rol=f.rol;cargar()}
-  else if(p&&p.token&&(p.rol==='gerente'||p.rol==='administrador')){S.token=p.token;S.rol=p.rol;S.delPanel=true;cargar()}
-  else entrar();
-})();
+/* Entrar, sin PIN: con la sesión del panel (Juan Carlos y Kevin) o con la clave del enlace («#k=…», que se recuerda en este celular) */
+function arrancar(){
+  var enUrl=(/[#&]k=([A-Za-z0-9]{8,64})/.exec(location.hash)||[])[1]||'',p=leer('ds_panel');
+  if(enUrl){try{localStorage.setItem('ds_fotos_k',JSON.stringify(enUrl))}catch(e){}}
+  S.clave=enUrl||leer('ds_fotos_k')||'';S.token='';
+  if(p&&p.token&&(p.rol==='gerente'||p.rol==='administrador')&&!sinUso()){S.token=p.token;S.rol=p.rol;S.delPanel=true;marcarUso();cargar()}
+  else if(S.clave){S.delPanel=false;abrir().then(function(ok){if(ok)cargar()}).catch(function(){fallo('No pudimos conectar. Revisa tu internet.',arrancar)})}
+  else sinAcceso();
+}
+window.addEventListener('hashchange',arrancar);
+arrancar();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>

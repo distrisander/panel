@@ -193,6 +193,7 @@ button[type=submit]:disabled::before,.btn.cargando::before{content:"";width:16px
 .bn-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bn-prev span{position:absolute;left:12px;right:12px;bottom:8px;color:#fff;font:600 clamp(14px,4vw,20px)/1.15 var(--disp);text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .bprev img{width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){.ped.mca{grid-template-columns:auto minmax(0,1fr)}.mca .acc{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}}
 /* Logos de marcas y «Banner con IA» */
 .logo-campo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .logo-prev{width:112px;height:112px;border-radius:18px;border:1.5px dashed #cfc3a6;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mut);font-size:0.8125rem;text-align:center;padding:6px}
@@ -825,7 +826,6 @@ function vistaLogin(msg){
     b.disabled=true;b.textContent='Entrando…';
     api('verificarPin',{usuario:$('#lUser').value,pin:pin}).then(function(r){
       if(!r||!r.ok){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo entrar.')+'</div>';return}
-      if(r.rol==='fotos'){location.href='fotos.html';return}
       if(r.rol==='vendedor'){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">Los vendedores entran desde su catálogo, tocando su nombre arriba.</div>';return}
       guardarSesion(r);arrancar();
     }).catch(function(){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">No pudimos conectar. Revisa tu internet.</div>'});
@@ -908,9 +908,14 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.8',SERVIDOR_MIN='2026.12.7';
+var VERSION_PANEL='2026.12.9',SERVIDOR_MIN='2026.12.8';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.9',f:'7 de diciembre de 2026',t:'Fotos sin PIN, logos más a la mano y fotos de OG',items:[
+  ['mejora','Fotos de productos: se envía el enlace por WhatsApp y quien lo recibe entra sin PIN.'],
+  ['mejora','Cada marca tiene su botón «Subir logo» o «Cambiar logo».'],
+  ['nuevo','Cada foto queda anotada en la pestaña «Fotos» de la hoja, con producto, origen y fecha.'],
+  ['nuevo','Fotos y logo de OG tomados de su página oficial.']]},
  {v:'2026.12.8',f:'7 de diciembre de 2026',t:'Imagen en las ofertas, logos de marca y PIN por rol',items:[
   ['nuevo','En «Nueva oferta» se sube la imagen del banner y se ve cómo queda.'],
   ['mejora','Los logos de las marcas salen en Marcas, pedidos y vendedores.'],
@@ -1086,7 +1091,7 @@ function vista(){
   if(esSencillo()&&!(S.completo||{})[S.tab]){var simple={enlaces:enlacesSencillo,pedidos:pedidosSencillo,productos:productosSencillo,inventario:inventarioSencillo,reportes:ventasSencillo,vendedores:vendedoresSencillo}[S.tab];if(simple){simple();return}}
   ({inicio:vistaInicio,mas:vistaMas,pedidos:vistaPedidos,productos:vistaProductos,reportes:vistaReportes,precios:vistaPrecios,registro:vistaRegistro,revision:vistaRevision,inventario:vistaInventario,marcas:vistaMarcas,enlaces:vistaEnlaces,vendedores:vistaVendedores,ajustes:vistaAjustes,stock:vistaStock})[S.tab]();
 }
-function nombreVend(id){if(id==='detal')return 'Detal';if(id==='fotos')return 'la persona de las fotos';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
+function nombreVend(id){if(id==='detal')return 'Detal';var v=S.vendedores.filter(function(x){return x.id===id})[0];return v?v.nombre:id}
 /* Colores de los vendedores: una burbuja para distinguirlos de un vistazo. Se eligen en Ajustes (se guardan en este aparato). */
 var COLORES_V=[{n:'Dorado',bg:'#f3e6bd',fg:'#5e4308'},{n:'Rosa',bg:'#fbdde6',fg:'#8a2447'},{n:'Azul',bg:'#d9e8fb',fg:'#1d4a85'},{n:'Verde',bg:'#d8f0de',fg:'#1f6a37'},{n:'Morado',bg:'#e8def7',fg:'#59339a'},{n:'Naranja',bg:'#fde3cf',fg:'#8f420a'},{n:'Turquesa',bg:'#d1f0ee',fg:'#0f6560'},{n:'Gris',bg:'#e5e3dd',fg:'#46433a'}];
 function colorVend(id){
@@ -1763,6 +1768,22 @@ function perfilVendedor(id){
     $('#perfilCop').onclick=function(){copiar(t)};
   }).catch(function(){$('#sheet').insertAdjacentHTML('beforeend','<div class="err">No pudimos cargar los datos.</div>')});
 }
+/* Enlace de las fotos (sin PIN): la clave va después de «#», así no viaja a GitHub */
+function enlaceDeFotos(){
+  var wa=$('#fotosWa'),cp=$('#fotosEnlace'),ca=$('#fotosCambiar'),nota=$('#fotosNota');if(!wa)return;
+  var poner=function(clave){
+    var u=new URL('fotos.html',location.href).href.split('#')[0]+'#k='+clave;
+    wa.href='https://wa.me/?text='+encodeURIComponent('Hola, con este enlace puedes tomar y subir las fotos de los productos de Distrisander:\n'+u);
+    wa.removeAttribute('aria-disabled');cp.disabled=false;cp.onclick=function(){copiar(u)};
+  };
+  api('enlaceFotos',{}).then(function(r){if(r&&r.ok)poner(r.clave);else nota.textContent=(r&&r.message)||'No se pudo leer el enlace.'}).catch(function(){nota.textContent='No pudimos conectar para traer el enlace.'});
+  var seguro=false,t;
+  ca.onclick=function(){
+    if(!seguro){seguro=true;ca.textContent='Toca otra vez para cambiarlo';t=setTimeout(function(){seguro=false;ca.textContent='Cambiar enlace'},5000);return}
+    clearTimeout(t);seguro=false;ca.disabled=true;ca.textContent='Cambiando…';
+    api('cambiarEnlaceFotos',{},nuevaLlave()).then(function(r){ca.disabled=false;ca.textContent='Cambiar enlace';if(!r||!r.ok){toast((r&&r.message)||'No se pudo cambiar');return}poner(r.clave);nota.textContent='Enlace nuevo listo. El anterior ya no sirve: envíalo de nuevo.';toast('Enlace cambiado')}).catch(function(){ca.disabled=false;ca.textContent='Cambiar enlace';toast('No pudimos conectar')});
+  };
+}
 function formPin(id){
   var largo=(id==='juancarlos'||id==='kevin')?6:4;     // gerente y administrador 6; vendedores 4
   modal('<h2>PIN de '+esc(nombreVend(id))+'</h2><p class="mut">'+largo+' números. Se cierran sus sesiones anteriores.</p><form class="fld" id="fP"><label>PIN nuevo<input id="pN" type="password" inputmode="numeric" maxlength="'+largo+'" autocomplete="new-password"></label><label>Repite el PIN<input id="pN2" type="password" inputmode="numeric" maxlength="'+largo+'" autocomplete="new-password"></label><div id="pE"></div>'
@@ -2147,7 +2168,7 @@ function vistaAjustes(){
       +'<div class="card aj"><h3>Avisos y sonido</h3><div class="mut">Cuando llega un pedido nuevo. Los avisos del navegador funcionan mientras el panel esté abierto, aunque estés en otra pestaña.</div>'
         +'<div class="fila"><div class="g"><b>Avisos del navegador</b><div class="mut" id="avEst"></div></div><button class="btn mini" id="avBtn" type="button"></button></div>'
         +'<div class="fila"><div class="g"><b>Sonidos</b><div class="mut">Un tono suave al llegar un pedido y al aprobar.</div></div><div class="acc"><button class="btn s mini" id="sonPrueba" type="button">Probar</button><button class="btn mini" id="sonBtn" type="button"></button></div></div></div>'
-      +'<div class="card aj"><h3>Fotos de productos</h3><div class="mut">La persona encargada toma las fotos desde su celular con este enlace y su propio PIN. Solo ve los nombres de los productos: nada de precios, existencias ni pedidos.</div><div class="acciones" style="margin-top:12px"><a class="btn s" href="fotos.html">Abrir</a><button class="btn s" type="button" id="fotosEnlace">'+iconoSvg('i-copy')+'Copiar enlace</button><button class="btn s" type="button" id="fotosPin">Poner PIN</button></div></div>'
+      +'<div class="card aj"><h3>Fotos de productos</h3><div class="mut">Envía el enlace a quien vaya a tomar las fotos: entra sin PIN desde su celular. Solo ve los nombres de los productos: nada de precios, existencias ni pedidos.</div><div class="acciones" style="position:static;background:none;padding:0;margin-top:12px;flex-wrap:wrap"><a class="btn" id="fotosWa" target="_blank" rel="noopener noreferrer" aria-disabled="true">Enviar por WhatsApp</a><button class="btn s" type="button" id="fotosEnlace" disabled>'+iconoSvg('i-copy')+'Copiar enlace</button><a class="btn s" href="fotos.html">Abrir</a><button class="btn s" type="button" id="fotosCambiar">Cambiar enlace</button></div><p class="mut" id="fotosNota" aria-live="polite" style="margin:8px 0 0">«Cambiar enlace» hace que el anterior deje de servir.</p></div>'
       +'<div class="card aj"><h3>Colores de los vendedores</h3><div class="mut">Cada vendedor tiene una burbuja de color para reconocerlo de un vistazo en pedidos y enlaces. Elige el que quieras; lo ven igual todos los que usan el panel.</div><div id="colVend"></div></div>'
       +'<div class="card aj"><h3>Ayuda</h3><div class="mut">Atajos del teclado y un recorrido corto por el panel.</div><div class="fila"><div class="g"><b>Ayuda y atajos</b></div><div class="acc"><button class="btn s mini" id="ajAyuda" type="button">Abrir</button><button class="btn mini" id="ajTour" type="button">Recorrido</button></div></div></div>'
       +'<div id="estados"></div>';
@@ -2160,8 +2181,7 @@ function vistaAjustes(){
       b.textContent=PREF.sonido?'Silenciar':'Activar';b.className=PREF.sonido?'btn s mini':'btn mini';
     };
     pintarPref();
-    $('#fotosEnlace').onclick=function(){copiar(new URL('fotos.html',location.href).href)};
-    $('#fotosPin').onclick=function(){formPin('fotos')};
+    enlaceDeFotos();
     var pintarColores=function(){
       var cont=$('#colVend');if(!cont)return;
       var L=(S.vendedores||[]).filter(function(v){return v.activo}).map(function(v){return {id:v.id,n:v.nombre}});L.push({id:'detal',n:'Detal'});
@@ -2583,7 +2603,7 @@ function pintarMarcas(){
       +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay ofertas','Crea la primera con «Nueva oferta».');
   h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+'<p class="mut">Con «Activa» la marca sale en los catálogos. «Desactivada» la oculta en todos (los productos no se borran). Qué marcas ve cada vendedor se elige en Vendedores → «Marcas».'+(MB.puedeMarcas?'':' Solo el administrador crea marcas y cambia logos.')+'</p>';
   h+=MB.marcas.map(function(m){
-    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="av2'+(logoDe(m.marca)?' conlogo':'')+'" aria-hidden="true">'+(logoDe(m.marca)?'<img alt="" src="'+esc(logoDe(m.marca))+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(logoDe(m.marca)?'':'<span class="pill w">falta el logo</span>')+'</div></div><div class="acc"><button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
+    return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+' mca" data-m="'+esc(m.marca)+'"><div class="av2'+(logoDe(m.marca)?' conlogo':'')+'" aria-hidden="true">'+(logoDe(m.marca)?'<img alt="" src="'+esc(logoDe(m.marca))+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(logoDe(m.marca)?'':'<span class="pill w">falta el logo</span>')+'</div></div><div class="acc">'+(MB.puedeMarcas?'<button class="btn '+(logoDe(m.marca)?'s ':'')+'mini" type="button" data-logo="'+esc(m.marca)+'">'+(logoDe(m.marca)?'Cambiar logo':'Subir logo')+'</button>':'')+'<button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
   $('#app').innerHTML=h;
   miniaturasBanner();
   $('#app').onclick=function(e){
@@ -2591,6 +2611,7 @@ function pintarMarcas(){
     if(e.target.closest('#bannerIA'))return bannerIA();
     if(e.target.closest('#nuevaM'))return formMarca();
     var ac=e.target.closest('[data-act]');if(ac)return alternarMarca(ac);
+    var lg=e.target.closest('[data-logo]');if(lg){formMarca(lg.dataset.logo);var f=$('#mFile');if(f)f.click();return}
     var b=e.target.closest('[data-b]');if(b)return formBanner(Number(b.dataset.b));
     var m=e.target.closest('[data-m]');if(m&&MB.puedeMarcas)formMarca(m.dataset.m);
   };
