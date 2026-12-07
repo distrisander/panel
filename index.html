@@ -432,6 +432,12 @@ input[type=file]::file-selector-button{border:0;border-radius:99px;background:li
 .chipinfo{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px;font-size:0.78125rem;font-weight:600;background:#efe9da;color:var(--mut)}
 .chipinfo.o{background:var(--ok-bg);color:var(--ok)}.chipinfo.m{background:var(--bad-bg);color:var(--bad)}
 .chipinfo .ic{width:14px;height:14px}
+.detalc{border:2px dashed var(--gold)!important;background:var(--gold-l)!important}
+details.inactivos{margin-top:6px}details.inactivos>summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mut);cursor:pointer}
+.zv{margin-bottom:12px}.zv label{display:block;margin-bottom:6px}.zv .chipsc{margin-bottom:8px}.zv input{width:100%}.zv .mut{margin-top:6px}
+.zv-sug{border:1.5px solid var(--line2);border-radius:14px;background:#fff;margin-top:6px;overflow:hidden}.zv-sug[hidden]{display:none}
+.zv-sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;cursor:pointer;font:inherit}
+.zv-sug button:first-child{border-top:0}.zv-sug small{color:var(--mut);flex:none}.zv-sug .manual{background:var(--gold-l)}
 .vend{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
 .vend .t b{font-weight:700}.vend .t .id{color:var(--mut);font-weight:500;font-size:0.78125rem;margin-left:6px}
 .vend .chipsv{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -786,10 +792,20 @@ function copiar(txt){return (navigator.clipboard?navigator.clipboard.writeText(t
 function marcar(el){if(!el)return;el.classList.add('mal');el.setAttribute('aria-invalid','true');el.focus();el.addEventListener('input',function f(){el.classList.remove('mal');el.removeAttribute('aria-invalid');el.removeEventListener('input',f)})}
 
 /* ——— Acceso ——— */
-function guardarSesion(r){S.token=r.token;S.usuario=r.usuario;S.rol=r.rol;try{localStorage.setItem('ds_panel',JSON.stringify({token:r.token,usuario:r.usuario,rol:r.rol}))}catch(e){}}
+/* Seguridad: la sesión se cierra sola tras 30 minutos sin tocar el panel (aunque se haya cerrado la página). Las actualizaciones de fondo no cuentan como uso. */
+var INACTIVO_MS=30*60000,K_ACT='ds_panel_act';
+function marcarUso(){try{localStorage.setItem(K_ACT,String(Date.now()))}catch(e){}}
+function sinUso(){var t=0;try{t=Number(localStorage.getItem(K_ACT))||0}catch(e){}return !!t&&Date.now()-t>INACTIVO_MS}
+function cerrarPorInactividad(){if(!S.token||!sinUso())return false;salir('Cerramos la sesión porque pasaron 30 minutos sin uso. Entra de nuevo con tu PIN.');return true}
+var T_USO=0;
+['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){window.addEventListener(ev,function(){if(!S.token||Date.now()-T_USO<5000)return;if(cerrarPorInactividad())return;T_USO=Date.now();marcarUso()},{passive:true,capture:true})});
+setInterval(cerrarPorInactividad,30000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')cerrarPorInactividad()});
+function guardarSesion(r){marcarUso();S.token=r.token;S.usuario=r.usuario;S.rol=r.rol;try{localStorage.setItem('ds_panel',JSON.stringify({token:r.token,usuario:r.usuario,rol:r.rol}))}catch(e){}}
 function sesionVencida(){S.token='';try{localStorage.removeItem('ds_panel')}catch(e){}vistaLogin('Tu sesión venció. Entra de nuevo con tu PIN.')}
 var MARCA_LOGIN='<div class="login-brand"><img class="logo" src="img/marca/logo-dorado.svg" alt="Distrisander Cosméticos" width="300" height="84"><h1 class="sr">Distrisander</h1><p>Panel de gestión</p></div>';
 function vistaLogin(msg){
+  cerrar();$('#tour').hidden=true;$('#pal').hidden=true;document.body.style.overflow='';   // nada de la sesión queda encima de la entrada
   $('#acc').hidden=true;$('#nav').hidden=true;$('#bar').hidden=true;document.body.classList.add('sin-sesion');document.title='Panel Distrisander';
   $('#app').innerHTML=MARCA_LOGIN+'<div class="login card"><h2>Entrar</h2>'+(msg?'<div class="warn">'+esc(msg)+'</div>':'')
     +'<form class="fld" id="fLogin"><label>Usuario<select id="lUser"><option value="juancarlos">Juan Carlos (gerente)</option><option value="kevin">Kevin (administrador)</option></select></label>'
@@ -804,7 +820,7 @@ function vistaLogin(msg){
     api('verificarPin',{usuario:$('#lUser').value,pin:pin}).then(function(r){
       if(!r||!r.ok){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo entrar.')+'</div>';return}
       if(r.rol==='fotos'){location.href='fotos.html';return}
-      if(r.rol==='vendedor'){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">Los vendedores entran desde su catálogo, con el botón «Soy asesor».</div>';return}
+      if(r.rol==='vendedor'){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">Los vendedores entran desde su catálogo, tocando su nombre arriba.</div>';return}
       guardarSesion(r);arrancar();
     }).catch(function(){b.disabled=false;b.textContent='Entrar';$('#lErr').innerHTML='<div class="err">No pudimos conectar. Revisa tu internet.</div>'});
   });
@@ -827,12 +843,12 @@ function vistaPrimera(){
     }).catch(function(){$('#pErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   });
 }
-function salir(){api('cerrarSesion',{}).catch(function(){});S.token='';S.productos=null;S.pedidos=[];S.vendedores=[];ZONAS={};try{localStorage.removeItem('ds_panel')}catch(e){}vistaLogin()}
+function salir(msg){api('cerrarSesion',{}).catch(function(){});if($('#ov')&&!$('#ov').hidden)cerrar();S.token='';S.productos=null;S.pedidos=[];S.vendedores=[];ZONAS={};try{localStorage.removeItem('ds_panel')}catch(e){}vistaLogin(typeof msg==='string'?msg:'')}
 
 /* ——— Estructura ——— */
 var MENU=[['pedidos','Pedidos','i-pedidos','Aprueba y sigue cada pedido','op'],['productos','Productos','i-productos','Catálogo, precios y existencias','op'],['stock','Stock','i-stock','Carga semanal y restock','op','admin'],
   ['inventario','Inventario','i-stock','Estadísticas de tu inventario','an'],['reportes','Reportes','i-reportes','Ventas por período, asesor y zona','an'],['revision','Revisión de datos','i-note','Dudas del listado de Factusol','an'],['precios','Precios','i-precios','Listado, margen o personalizado','cf'],['enlaces','Enlaces','i-enlaces','Un enlace por asesor y lista','cf'],['vendedores','Vendedores','i-vendedores','Asesores y su acceso','cf'],
-  ['marcas','Marcas y banners','i-marcas','Portada y marcas del catálogo','cf'],['ajustes','Ajustes','i-ajustes','Mínimo, descuentos, respaldo y PIN','cf'],['registro','Registro','i-registro','Movimientos y errores del sistema','cf']];
+  ['marcas','Ofertas y marcas','i-marcas','Promociones y marcas del catálogo','cf'],['ajustes','Ajustes','i-ajustes','Mínimo, descuentos, respaldo y PIN','cf'],['registro','Registro','i-registro','Movimientos y errores del sistema','cf']];
 var GRUPOS={op:'Operación',an:'Análisis',cf:'Configuración'};
 var SUBS={inventario:'Cuánto vale lo que tienes en bodega, qué marcas pesan más y qué se agotó o se está acabando.',revision:'Dudas del listado de Factusol: marcas, cajas, nombres, códigos, existencias y márgenes. Elige una de las 3 opciones o escribe la tuya.',pedidos:'Aprueba, rechaza y sigue cada pedido que llega por los enlaces.',productos:'Catálogo, precios por lista y existencias.',stock:'Carga semanal de Factusol y restock de mercancía nueva.',reportes:'Ventas aprobadas por período, asesor, zona y producto.',precios:'Cómo se arma el precio de cada lista: por listado, por margen o personalizado.',enlaces:'Un enlace por asesor y lista de precios.',vendedores:'Asesores, su WhatsApp y su acceso.',marcas:'Banners de la portada y marcas del catálogo.',ajustes:'Pedido mínimo, descuentos, respaldo y tu PIN.',registro:'Quién cambió qué y cuándo, y todo lo que falló, para saber cómo actuar.'};
 function iconoSvg(id){return '<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>'}
@@ -885,9 +901,16 @@ function pintarTabs(){
   document.title=(n?'('+n+') ':'')+'Panel Distrisander';      // la pestaña del navegador avisa cuántos pedidos esperan
 }
 function animarVista(){var a=$('#app');a.classList.add('anim');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('anim')},1000)}
-var VERSION_PANEL='2026.12.6',SERVIDOR_MIN='2026.12.5';
+var VERSION_PANEL='2026.12.7',SERVIDOR_MIN='2026.12.6';
 /* Historial de cambios: cada entrega agrega aquí su entrada (la más nueva primero). Tipos: nuevo · mejora · arreglo */
 var CAMBIOS=[
+ {v:'2026.12.7',f:'7 de diciembre de 2026',t:'Más seguro, ofertas a tu medida y vendedores en orden',items:[
+  ['nuevo','El panel se cierra solo después de 30 minutos sin usarlo.'],
+  ['nuevo','Ofertas y marcas: crea cada oferta con su motivo; el prompt de banner con IA pregunta el motivo o temática.'],
+  ['nuevo','Al editar un vendedor, sus zonas se eligen de las sugerencias de municipios (o se escriben a mano).'],
+  ['cambio','Vendedores y enlaces salen de la A a la Z; el Catálogo Detal va al final y se distingue.'],
+  ['mejora','Quitar una lista de precios ya no se bloquea por sus enlaces: pasan a Precio Distribuidor.'],
+  ['cambio','Catálogo: el vendedor entra tocando su nombre y marcando su PIN; ese modo se cierra a los 10 minutos sin uso.']]},
  {v:'2026.12.6',f:'7 de diciembre de 2026',t:'Fotos de productos desde el celular',items:[
   ['nuevo','Pantalla «Fotos de productos» (en «Más» y en Ajustes): lista lo que falta, se toma la foto con el celular y queda guardada en el Drive con el código del producto.'],
   ['nuevo','La persona encargada entra con su propio PIN (se pone en Ajustes) y no ve precios, existencias ni pedidos.']]},
@@ -1094,7 +1117,7 @@ function pintarInicio(){
   $('#app').onclick=function(e){var b=e.target.closest('[data-ir]');if(b)irA(b.dataset.ir)};
 }
 function vistaMas(){
-  var ops=[['marcas','i-marcas','Marcas y portada','Qué marcas se muestran y los avisos del catálogo'],['precios','i-percent','Listas de precios','Cómo se calcula cada precio'],['revision','i-note','Preguntas del listado','Dudas de productos por confirmar'],['ajustes','i-ajustes','Ajustes y mi PIN','Pedido mínimo, descuentos y tu clave'],['registro','i-registro','Historial','Quién cambió qué y cuándo']];
+  var ops=[['marcas','i-marcas','Ofertas y marcas','Promociones de la portada y qué marcas se muestran'],['precios','i-percent','Listas de precios','Cómo se calcula cada precio'],['revision','i-note','Preguntas del listado','Dudas de productos por confirmar'],['ajustes','i-ajustes','Ajustes y mi PIN','Pedido mínimo, descuentos y tu clave'],['registro','i-registro','Historial','Quién cambió qué y cuándo']];
   $('#app').innerHTML='<div class="ini-hola"><h2>Más opciones</h2><p>Cosas que se usan de vez en cuando.</p></div><div class="bento">'+ops.map(function(o){return '<button type="button" class="bt ancha" data-ir="'+o[0]+'"><span class="bi">'+iconoSvg(o[1])+'</span><span class="tx"><b>'+o[2]+'</b><small>'+o[3]+'</small></span></button>'}).join('')+'<a class="bt ancha" href="fotos.html" style="text-decoration:none;color:inherit"><span class="bi">'+iconoSvg('i-productos')+'</span><span class="tx"><b>Fotos de productos</b><small>Tomar y subir las fotos que faltan</small></span></a><button type="button" class="bt ancha js-salir"><span class="bi">'+iconoSvg('i-salir')+'</span><span class="tx"><b>Cerrar sesión</b><small>Salir del panel en este equipo</small></span></button></div>';
   $('#app').onclick=function(e){var b=e.target.closest('[data-ir]');if(b)irA(b.dataset.ir)};
 }
@@ -1202,7 +1225,8 @@ function vendedoresSencillo(){
       return '<article class="s-card" data-v="'+esc(v.id)+'"><div class="s-fila">'+burbuja(v.id,v.nombre)+'</div><small>'+(v.whatsapp?'WhatsApp '+esc(v.whatsapp):'Le falta el WhatsApp: sin eso no le llegan pedidos')+(v.tienePin?'':' · Le falta el PIN')+'</small>'
         +(en&&v.whatsapp?'<button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(en.clave)+'">'+iconoSvg('i-share')+'Enviar su catálogo</button>':'')
         +'<div class="s-dos"><button type="button" class="s-btn" data-a="ed" data-id="'+esc(v.id)+'">Sus datos</button><button type="button" class="s-btn" data-a="pin" data-id="'+esc(v.id)+'">'+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button></div>'
-        +'<button type="button" class="s-btn" data-a="mar" data-id="'+esc(v.id)+'">Qué marcas vende</button></article>'}).join('')+'</div>'
+        +'<button type="button" class="s-btn" data-a="mar" data-id="'+esc(v.id)+'">Qué marcas vende</button></article>'}).join('')
+      +(S.enlaces||[]).filter(function(e){return e.vendedor==='detal'&&e.activo}).slice(0,1).map(function(e){return '<article class="s-card detalc"><div class="s-fila"><b>Catálogo Detal</b> <span class="pill w">Público</span></div><small>No es un vendedor: es para quien compra al detal.</small><button type="button" class="s-btn" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-share')+'Enviar el de Detal</button></article>'}).join('')+'</div>'
       +'<button type="button" class="s-btn" data-a="nuevo" style="margin-top:12px">'+iconoSvg('i-plus')+'Agregar vendedor</button>'+botonTodo('Ver todo (metas y apagados)');
     $('#app').innerHTML=h;
     $('#app').onclick=function(e){
@@ -1218,13 +1242,13 @@ function enlacesSencillo(){
   $('#app').innerHTML='<div class="ini-hola"><h2>Enlaces</h2></div><div class="skl" role="status" aria-label="Cargando"><i></i><i></i></div>';
   Promise.all([cargarEnlaces(),cargarVendedores()]).then(function(){
     if(S.tab!=='enlaces')return;
-    var act=(S.enlaces||[]).filter(function(e){return e.activo}),por={},orden=[];
+    var act=(S.enlaces||[]).filter(function(e){return e.activo&&vendActivo(e.vendedor)}),por={},orden=[];
     act.forEach(function(e){if(!por[e.vendedor]){por[e.vendedor]=[];orden.push(e.vendedor)}por[e.vendedor].push(e)});
-    orden.sort(function(a,b){return a==='detal'?1:b==='detal'?-1:nombreVend(a).localeCompare(nombreVend(b),'es')});
+    orden.sort(ordenEnl);
     var h='<div class="ini-hola"><h2>Enlaces</h2><p>Toca «Enviar» y elige el WhatsApp del cliente. Cada vendedor tiene el suyo.</p></div>';
     h+=orden.length?'<div class="s-lista">'+orden.map(function(v){
       var es=por[v],detal=v==='detal';
-      return '<article class="s-card s-enl"><div class="s-fila">'+burbuja(v,detal?'Catálogo para el público':nombreVend(v))+'</div>'
+      return '<article class="s-card s-enl'+(detal?' detalc':'')+'"><div class="s-fila">'+burbuja(v,detal?'Catálogo para el público':nombreVend(v))+(detal?' <span class="pill w">Detal</span>':'')+'</div>'
         +es.map(function(e){
           return '<div class="s-env"><small>'+(es.length>1?'<b>'+esc(nl(e.lista))+'</b> · '+esc(infoZona(e.lista)):(detal?'Para quien compra al detal':esc(infoZona(e.lista))))+'</small>'
             +'<div class="s-tres"><button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-share')+'<span>Enviar</span></button>'
@@ -1244,7 +1268,9 @@ function enlacesSencillo(){
 
 /* ——— Pedidos ——— */
 function cargarPedidos(){return api('listarPedidos',{}).then(function(r){if(r&&r.ok)S.pedidos=r.pedidos})}
-function cargarVendedores(){return api('listarVendedores',{}).then(function(r){if(r&&r.ok){S.vendedores=r.vendedores;S.colores=r.colores||{}}})}
+function cargarVendedores(){return api('listarVendedores',{}).then(function(r){if(r&&r.ok){S.vendedores=r.vendedores.slice().sort(ordenVend);S.colores=r.colores||{}}})}
+/* Siempre: primero los vendedores activos de la A a la Z; los inactivos al final */
+function ordenVend(a,b){return (b.activo?1:0)-(a.activo?1:0)||String(a.nombre).localeCompare(String(b.nombre),'es')}
 function fechaDe(txt){var m=String(txt||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0));var t=Date.parse(String(txt||''));return isNaN(t)?null:new Date(t)}
 function cuando(txt){
   var d=fechaDe(txt);if(!d)return esc(txt);
@@ -1320,7 +1346,7 @@ function recorrido(){
     precios:paso('precios','Precios','Cómo se arman los precios: el Precio Distribuidor (el de Factusol), el Precio Detal y las listas por zona. Se calculan con un % o un valor en pesos, o los editas a mano.'),
     enlaces:paso('enlaces','Enlaces','Cada vendedor tiene su enlace para mandar a sus clientes. Aquí lo copias, lo desactivas o creas uno nuevo.'),
     vendedores:paso('vendedores','Vendedores','Tus asesores: su WhatsApp, su PIN, su meta mensual y qué marcas puede ver cada uno.'),
-    marcas:paso('marcas','Marcas y banners','Activa o desactiva marcas para que salgan o no en los catálogos, y arma los banners de la portada.'),
+    marcas:paso('marcas','Ofertas y marcas','Crea ofertas para la portada y activa o desactiva marcas en los catálogos.'),
     ajustes:paso('ajustes','Ajustes','Pedido mínimo, descuentos, precio único, zonas, respaldos y tu PIN. Aquí también puedes volver a ver esta guía.'),
     registro:paso('registro','Registro','Quién cambió qué y cuándo, y los errores del sistema, para saber cómo actuar.')
   };
@@ -1564,12 +1590,13 @@ function compartirEnlace(k){
 function cargarEnlaces(){return api('listarEnlaces',{}).then(function(r){if(r&&r.ok)S.enlaces=r.enlaces})}
 function vistaEnlaces(){
   $('#app').innerHTML='<h2>Enlaces de catálogo</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i></div>';
-  cargarEnlaces().then(function(){
-    var por={};S.enlaces.forEach(function(e){(por[e.vendedor]=por[e.vendedor]||[]).push(e)});
+  Promise.all([cargarEnlaces(),cargarVendedores()]).then(function(){
+    var por={};S.enlaces.forEach(function(e){if(vendActivo(e.vendedor))(por[e.vendedor]=por[e.vendedor]||[]).push(e)});
     var h='<div class="row"><h2 class="g">Enlaces de catálogo</h2><button class="btn mini" id="nuevoE" type="button">'+iconoSvg('i-plus')+'Nuevo enlace</button></div><p class="sub">Cada vendedor comparte su propio enlace con sus clientes. Si un enlace se desactiva o se regenera, el anterior deja de servir.</p>';
-    Object.keys(por).forEach(function(v){
+    Object.keys(por).sort(ordenEnl).forEach(function(v){
       var act=por[v].filter(function(e){return e.activo}).length;
-      h+='<div class="card"><div class="cab"><div class="av2" aria-hidden="true">'+esc(iniciales(por[v][0].nombre))+'</div><div><b>'+esc(por[v][0].nombre)+'</b><div class="mut">'+por[v].length+(por[v].length===1?' enlace':' enlaces')+' · '+act+(act===1?' activo':' activos')+'</div></div></div>'+por[v].map(function(e){
+      var det=v==='detal';
+      h+='<div class="card'+(det?' detalc':'')+'"><div class="cab"><div class="av2" aria-hidden="true">'+(det?iconoSvg('i-enlaces'):esc(iniciales(por[v][0].nombre)))+'</div><div><b>'+esc(det?'Catálogo Detal':por[v][0].nombre)+'</b>'+(det?' <span class="pill w">Público</span>':'')+'<div class="mut">'+por[v].length+(por[v].length===1?' enlace':' enlaces')+' · '+act+(act===1?' activo':' activos')+'</div></div></div>'+por[v].map(function(e){
         return '<div class="enl'+(e.activo?'':' off')+'"><div class="row"><span class="g"><b>'+esc(nl(e.lista))+'</b></span><span class="pill '+(e.activo?'o':'m')+'">'+(e.activo?'activo':'desactivado')+'</span></div>'
           +'<div class="mut" style="margin:2px 0 0">'+esc(infoZona(e.lista))+'</div><div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
           +'<button class="btn mini" type="button" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><button class="btn s mini" type="button" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-ext')+'Compartir</button><a class="btn s mini" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'">'+iconoSvg('i-ext')+'Abrir</a>'
@@ -1588,6 +1615,8 @@ function vistaEnlaces(){
     };
   });
 }
+function vendActivo(id){if(id==='detal'||!S.vendedores.length)return true;var v=S.vendedores.filter(function(x){return x.id===id})[0];return !!v&&v.activo}
+function ordenEnl(a,b){return a==='detal'?1:b==='detal'?-1:nombreVend(a).localeCompare(nombreVend(b),'es')}
 function accionEnlace(d){api('cambiarEnlace',d,nuevaLlave()).then(function(r){toast((r&&r.message)||'No se pudo');if(r&&r.ok)vistaEnlaces()}).catch(function(){toast('No pudimos conectar')})}
 function preguntar(txt,fn){modal('<h2>Confirmar</h2><p>'+esc(txt)+'</p><div class="row"><button class="btn bad" id="si">Sí, continuar</button><button class="btn s" id="no">Cancelar</button></div>');$('#no').onclick=cerrar;$('#si').onclick=function(){cerrar();fn()}}
 function nuevoEnlace(){
@@ -1602,7 +1631,7 @@ function nuevoEnlace(){
 function vistaVendedores(){
   cargarVendedores().then(function(){
     var h='<div class="row"><h2 class="g">Vendedores</h2><button class="btn mini" id="nuevoV" type="button">'+iconoSvg('i-plus')+'Nuevo vendedor</button></div><p class="sub">El WhatsApp es adonde llegan los pedidos que hacen los clientes desde el enlace de cada vendedor.</p>';
-    h+=S.vendedores.map(function(v){
+    var tarjeta=function(v){
       return '<div class="card vend'+(v.activo?'':' off')+'"><div class="av2" aria-hidden="true">'+esc(iniciales(v.nombre))+'</div>'
         +'<div class="t"><b>'+esc(v.nombre)+'</b><span class="id">'+esc(v.id)+'</span><div class="chipsv">'
         +(v.whatsapp?'<span class="chipinfo o">'+iconoSvg('i-phone')+esc(v.whatsapp)+'</span>':'<span class="chipinfo m">'+iconoSvg('i-phone')+'Falta WhatsApp</span>')
@@ -1611,9 +1640,13 @@ function vistaVendedores(){
         +(v.meta?'<span class="chipinfo o">'+iconoSvg('i-percent')+'Meta '+cop(v.meta)+'</span>':'<span class="chipinfo m">'+iconoSvg('i-percent')+'Sin meta</span>')
         +'<span class="chipinfo'+((v.marcas||[]).length?'':' o')+'">'+iconoSvg('i-marcas')+((v.marcas||[]).length?'Ve '+v.marcas.length+((v.marcas||[]).length===1?' marca':' marcas'):'Ve todas las marcas')+'</span>'
         +(v.activo?'':'<span class="chipinfo m">Inactivo</span>')+'</div></div>'
-        +'<div class="acc"><button class="btn s mini" type="button" data-a="mar" data-id="'+esc(v.id)+'">'+iconoSvg('i-marcas')+'Marcas</button><button class="btn s mini" type="button" data-a="ed" data-id="'+esc(v.id)+'">'+iconoSvg('i-edit')+'Editar</button><button class="btn s mini" type="button" data-a="pin" data-id="'+esc(v.id)+'">'+iconoSvg('i-key')+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button><button class="btn s mini" type="button" data-a="wa" data-id="'+esc(v.id)+'">'+iconoSvg('i-chat')+'Enviar su perfil</button></div></div>'}).join('');
+        +'<div class="acc"><button class="btn s mini" type="button" data-a="mar" data-id="'+esc(v.id)+'">'+iconoSvg('i-marcas')+'Marcas</button><button class="btn s mini" type="button" data-a="ed" data-id="'+esc(v.id)+'">'+iconoSvg('i-edit')+'Editar</button><button class="btn s mini" type="button" data-a="pin" data-id="'+esc(v.id)+'">'+iconoSvg('i-key')+(v.tienePin?'Cambiar PIN':'Poner PIN')+'</button><button class="btn s mini" type="button" data-a="wa" data-id="'+esc(v.id)+'">'+iconoSvg('i-chat')+'Enviar su perfil</button></div></div>'};
+    var act=S.vendedores.filter(function(v){return v.activo}),ina=S.vendedores.filter(function(v){return !v.activo});
+    h+=act.map(tarjeta).join('')
+      +'<div class="card vend detalc"><div class="av2" aria-hidden="true">'+iconoSvg('i-enlaces')+'</div><div class="t"><b>Catálogo Detal</b> <span class="pill w">Público</span><div class="mut">No es un vendedor: es el enlace para quien compra al detal. Sus pedidos llegan al WhatsApp de Detal (Ajustes).</div></div><div class="acc"><button class="btn s mini" type="button" data-ir="enlaces">'+iconoSvg('i-enlaces')+'Ver enlace</button></div></div>'
+      +(ina.length?'<details class="inactivos"><summary>Inactivos ('+ina.length+')</summary>'+ina.map(tarjeta).join('')+'</details>':'');
     $('#app').innerHTML=h;
-    $('#app').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='nuevoV')return formVendedor();if(b.dataset.a==='ed')return formVendedor(b.dataset.id);if(b.dataset.a==='mar')return marcasVendedor(b.dataset.id);if(b.dataset.a==='pin')return formPin(b.dataset.id);if(b.dataset.a==='wa')return perfilVendedor(b.dataset.id)};
+    $('#app').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ir)return irA(b.dataset.ir);if(b.id==='nuevoV')return formVendedor();if(b.dataset.a==='ed')return formVendedor(b.dataset.id);if(b.dataset.a==='mar')return marcasVendedor(b.dataset.id);if(b.dataset.a==='pin')return formPin(b.dataset.id);if(b.dataset.a==='wa')return perfilVendedor(b.dataset.id)};
   });
 }
 function marcasVendedor(id){
@@ -1623,7 +1656,7 @@ function marcasVendedor(id){
     var sel={},todas=!(v.marcas||[]).length;(v.marcas||[]).forEach(function(m){sel[m.toLowerCase()]=1});
     var ms=r.marcas;
     modal('<div class="row"><h2 class="g" style="margin:0">Marcas de '+esc(v.nombre)+'</h2><button class="btn s mini" id="cerr" type="button">Cerrar</button></div>'
-      +'<p class="mut">Elige qué marcas ve y puede vender este vendedor en su catálogo. Una marca desactivada no la ve nadie (se activa en Marcas y banners).</p>'
+      +'<p class="mut">Elige qué marcas ve y puede vender este vendedor en su catálogo. Una marca desactivada no la ve nadie (se activa en Ofertas y marcas).</p>'
       +'<div class="mv-lista"><label><input type="checkbox" id="mvTodas"'+(todas?' checked':'')+'><span><b>Todas las marcas activas</b> (lo normal)</span></label>'
       +ms.map(function(m,i){var off=m.activa===false;return '<label><input type="checkbox" class="mvM" data-m="'+esc(m.marca)+'"'+((sel[m.marca.toLowerCase()]&&!todas)?' checked':'')+(todas||off?' disabled':'')+'><span>'+esc(m.marca)+(off?' <span class="pill m">desactivada</span>':'')+'</span></label>'}).join('')+'</div>'
       +'<div id="mvErr" role="alert"></div><div class="row"><button class="btn" id="mvOk" type="button">Guardar</button><button class="btn s" id="mvNo" type="button">Cancelar</button></div>');
@@ -1645,12 +1678,13 @@ function formVendedor(id){
   var v=id?S.vendedores.filter(function(x){return x.id===id})[0]:{id:'',nombre:'',whatsapp:'',zona:'',activo:true,meta:0};
   modal('<h2>'+(id?'Editar vendedor':'Nuevo vendedor')+'</h2><form class="fld" id="fV"><label>Código (3 a 20 letras o números, sin espacios)<input id="vId" value="'+esc(v.id)+'" '+(id?'readonly':'')+' maxlength="20" autocapitalize="off"></label>'
     +'<label>Nombre<input id="vNom" value="'+esc(v.nombre)+'" maxlength="60"></label><label>WhatsApp (10 dígitos)<input id="vWa" value="'+esc(v.whatsapp)+'" inputmode="numeric" maxlength="12" placeholder="3001234567"></label>'
-    +'<label>Zona (nota)<input id="vZona" value="'+esc(v.zona)+'" maxlength="200"></label><label>Meta mensual de ventas (COP)<input id="vMeta" value="'+(v.meta||'')+'" inputmode="numeric" maxlength="12" placeholder="Ej. 20000000 (vacío = sin meta)"></label><label><span>Estado</span><select id="vAct"><option value="1"'+(v.activo?' selected':'')+'>Activo</option><option value="0"'+(v.activo?'':' selected')+'>Inactivo (su enlace y su PIN dejan de servir)</option></select></label>'
+    +'<div class="zv"><label for="vZona">Zonas que atiende</label><div class="chipsc" id="vChips"></div><input id="vZona" type="text" autocomplete="off" enterkeyhint="done" placeholder="Escribe un municipio o una zona…" aria-describedby="vZonaAyuda"><div class="zv-sug" id="vSug" hidden></div><div class="mut" id="vZonaAyuda">Elige de las sugerencias. Si no aparece, escríbelo y toca «Agregar».</div></div><label>Meta mensual de ventas (COP)<input id="vMeta" value="'+(v.meta||'')+'" inputmode="numeric" maxlength="12" placeholder="Ej. 20000000 (vacío = sin meta)"></label><label><span>Estado</span><select id="vAct"><option value="1"'+(v.activo?' selected':'')+'>Activo</option><option value="0"'+(v.activo?'':' selected')+'>Inactivo (su enlace y su PIN dejan de servir)</option></select></label>'
     +'<div id="vErr"></div><div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
   $('#no').onclick=cerrar;
+  var zonas=zonasDeVendedor(v.zona);
   $('#fV').onsubmit=function(e){
     e.preventDefault();
-    api('guardarVendedor',{id:$('#vId').value.trim().toLowerCase(),nombre:$('#vNom').value,whatsapp:$('#vWa').value,zona:$('#vZona').value,activo:$('#vAct').value==='1',crear:!id},nuevaLlave()).then(function(r){
+    api('guardarVendedor',{id:$('#vId').value.trim().toLowerCase(),nombre:$('#vNom').value,whatsapp:$('#vWa').value,zona:zonas.textos().join(', '),activo:$('#vAct').value==='1',crear:!id},nuevaLlave()).then(function(r){
       if(!r||!r.ok){var m={id:'#vId',nombre:'#vNom',whatsapp:'#vWa'}[r&&r.campo];if(m)marcar($(m));$('#vErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}
       var elId=$('#vId').value.trim().toLowerCase(),meta=Math.floor(Number(String($('#vMeta').value).replace(/[^0-9]/g,''))||0),msg=r.message;
       if(meta===(v.meta||0)){cerrar();toast(msg);vista();return}
@@ -1660,6 +1694,27 @@ function formVendedor(id){
       });
     }).catch(function(){$('#vErr').innerHTML='<div class="err">No pudimos conectar.</div>'});
   };
+}
+/* Zonas de un vendedor como etiquetas, con sugerencias de municipios; lo que no esté en la lista se agrega tal como se escribe */
+function zonasDeVendedor(texto){
+  var sel=String(texto||'').split(/[,;\n]+/).map(function(x){return x.trim()}).filter(Boolean),inp=$('#vZona'),sug=$('#vSug');
+  var chips=function(){$('#vChips').innerHTML=sel.map(function(m,i){return '<span class="chipc">'+esc(m)+'<button type="button" data-zi="'+i+'" aria-label="Quitar '+esc(m)+'">×</button></span>'}).join('')};
+  var todos=function(){var out=[];Object.keys(MUNI).forEach(function(d){MUNI[d].forEach(function(m){out.push([m,d])})});return out};
+  var agregar=function(m){m=String(m||'').replace(/\s+/g,' ').trim();if(m&&!sel.some(function(x){return sinT(x)===sinT(m)}))sel.push(m);inp.value='';sug.hidden=true;sug.innerHTML='';chips()};
+  var sugerencias=function(){
+    var q=sinT(inp.value.trim());if(!q){sug.hidden=true;sug.innerHTML='';return}
+    var hay=todos().filter(function(x){return sinT(x[0]).indexOf(q)>=0&&sel.indexOf(x[0])<0}).sort(function(a,b){return (sinT(a[0]).indexOf(q)===0?0:1)-(sinT(b[0]).indexOf(q)===0?0:1)||a[0].localeCompare(b[0],'es')}).slice(0,6);
+    var exacto=hay.some(function(x){return sinT(x[0])===q});
+    sug.innerHTML=hay.map(function(x){return '<button type="button" data-zm="'+esc(x[0])+'"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></button>'}).join('')+(exacto?'':'<button type="button" class="manual" data-zm="'+esc(inp.value.trim())+'"><b>Agregar «'+esc(inp.value.trim())+'»</b><small>tal como está escrito</small></button>');
+    sug.hidden=false;
+  };
+  inp.oninput=function(){if(/[,;]/.test(inp.value)){inp.value.split(/[,;]+/).forEach(agregar);return}sugerencias()};
+  inp.onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();var q=sinT(inp.value.trim());if(!q)return;var ex=todos().filter(function(x){return sinT(x[0])===q})[0];agregar(ex?ex[0]:inp.value)};
+  sug.onclick=function(e){var b=e.target.closest('[data-zm]');if(b){agregar(b.dataset.zm);inp.focus()}};
+  $('#vChips').onclick=function(e){var b=e.target.closest('[data-zi]');if(b){sel.splice(Number(b.dataset.zi),1);chips()}};
+  chips();
+  if(!Object.keys(MUNI).length)cargarZonas().then(sugerencias);
+  return {textos:function(){if(inp.value.trim())agregar(inp.value);return sel}};
 }
 /* Perfil del vendedor por WhatsApp: su meta, sus zonas (ciudades y pueblos), sus listas de precios y sus enlaces. Nunca incluye el PIN. */
 function textoPerfil(v,enl){
@@ -2004,7 +2059,7 @@ function editarZonas(){
     var q=e.target.closest('[data-q]');
     if(q){var arr=E.g[q.dataset.c][q.dataset.q],k=arr.indexOf(q.dataset.m);if(k>=0)arr.splice(k,1);pintar();return}
     var dl=e.target.closest('[data-del]');
-    if(dl){var id=dl.dataset.del;dl.disabled=true;api('eliminarLista',{id:id},nuevaLlave()).then(function(r){if(!r||!r.ok){dl.disabled=false;$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo quitar')+'</div>';SON.error();return}delete E.n[id];delete E.g.ciudades[id];delete E.g.pueblos[id];if(E.abierto&&E.abierto.l===id)E.abierto=null;aplicarZonas(r.zonas,r.orden);$('#zErr').innerHTML='';toast(r.message);pintar()}).catch(function(){dl.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});return}
+    if(dl){var id=dl.dataset.del;if(!dl.dataset.ok){dl.dataset.ok='1';dl.textContent='Toca otra vez para quitar';$('#zErr').innerHTML='<div class="warn">Los enlaces de esta lista pasan a Precio Distribuidor; si el vendedor ya tiene ese, el repetido queda desactivado. Los precios no se borran.</div>';return}dl.disabled=true;api('eliminarLista',{id:id},nuevaLlave()).then(function(r){if(!r||!r.ok){dl.disabled=false;$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo quitar')+'</div>';SON.error();return}delete E.n[id];delete E.g.ciudades[id];delete E.g.pueblos[id];if(E.abierto&&E.abierto.l===id)E.abierto=null;aplicarZonas(r.zonas,r.orden);$('#zErr').innerHTML='';toast(r.message);pintar()}).catch(function(){dl.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});return}
     if(e.target.closest('#zAdd')){var bt=e.target.closest('#zAdd');bt.disabled=true;api('crearLista',{nombre:$('#zNueva').value},nuevaLlave()).then(function(r){bt.disabled=false;if(!r||!r.ok){$('#zErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo crear')+'</div>';return}E.n[r.id]=r.zonas[r.id].nombre;E.g.ciudades[r.id]=[];E.g.pueblos[r.id]=[];aplicarZonas(r.zonas,r.orden);$('#zErr').innerHTML='';toast(r.message);pintar()}).catch(function(){bt.disabled=false;$('#zErr').innerHTML='<div class="err">No pudimos conectar.</div>'});return}
     var a=e.target.closest('[data-add]');
     if(a){var n=a.dataset.add,ya=E.abierto&&E.abierto.l===n&&E.abierto.campo===a.dataset.c;E.abierto=ya?null:{l:n,campo:a.dataset.c};E.q='';pintar();var z=$('#zQ');if(z)z.focus()}
@@ -2499,7 +2554,7 @@ function pintarReporte(soloPeriodo){
 /* ——— Marcas y banners ——— */
 var MB={marcas:[],banners:[],puedeMarcas:false};
 function vistaMarcas(){
-  $('#app').innerHTML='<h2>Marcas y banners</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
+  $('#app').innerHTML='<h2>Ofertas y marcas</h2><div class="skl" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>';
   api('listarMarcasBanners',{}).then(function(r){
     if(!r||!r.ok){$('#app').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudieron leer.')+'</div>';return}
     MB={marcas:r.marcas,banners:r.banners,puedeMarcas:r.puedeMarcas};pintarMarcas();
@@ -2508,10 +2563,10 @@ function vistaMarcas(){
 function pintarMarcas(){
   var hoy=fTxt(new Date());
   var vigente=function(b){return b.activo&&(!b.desde||b.desde<=hoy)&&(!b.hasta||b.hasta>=hoy)};
-  var h='<div class="row"><h2 class="g">Banners de la portada</h2><button class="btn mini" id="nuevoB">Nuevo banner</button></div><p class="mut">Las promociones que rotan arriba del catálogo. Un banner no se borra: se apaga. La imagen es opcional (sin imagen se muestra el texto sobre fondo negro y dorado).</p><p style="margin:0 0 12px"><button class="btn s" id="bannerIA" type="button">'+iconoSvg('i-copy')+'Prompt para banner con IA</button></p>';
+  var h='<div class="row"><h2 class="g">Ofertas y promociones</h2><button class="btn mini" id="nuevoB">Nueva oferta</button></div><p class="mut">Salen rotando arriba del catálogo. Toca una para cambiarla. No se borran: se apagan.</p><p style="margin:0 0 12px"><button class="btn s" id="bannerIA" type="button">'+iconoSvg('i-copy')+'Prompt para banner con IA</button></p>';
   h+=MB.banners.length?MB.banners.map(function(b){
-    return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta"><span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>'+esc(b.imagen)+'</span>':'')+'</div></div>'
-      +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay banners','Crea el primero con «Nuevo banner».');
+    return '<div class="card pedido ped'+(b.activo?'':' off')+'" data-b="'+b.orden+'"><div class="bprev" aria-hidden="true"><span>Aa</span></div><div class="t"><b>'+esc(b.titulo)+'</b><div class="meta">'+(b.motivo?'<span class="pill w">'+esc(b.motivo)+'</span>':'')+'<span>'+(b.desde||'sin fecha de inicio')+' → '+(b.hasta||'sin fecha final')+'</span>'+(b.imagen?'<span>'+esc(b.imagen)+'</span>':'')+'</div></div>'
+      +'<div class="d">'+(vigente(b)?'<span class="pill o">se muestra hoy</span>':b.activo?'<span class="pill n">fuera de fechas</span>':'<span class="pill m">apagado</span>')+'</div></div>'}).join(''):vacio('i-marcas','Todavía no hay ofertas','Crea la primera con «Nueva oferta».');
   h+='<div class="row" style="margin-top:22px"><h2 class="g">Marcas</h2>'+(MB.puedeMarcas?'<button class="btn mini" id="nuevaM">Nueva marca</button>':'')+'</div>'+'<p class="mut">Con «Activa» la marca sale en los catálogos. «Desactivada» la oculta en todos (los productos no se borran). Qué marcas ve cada vendedor se elige en Vendedores → «Marcas».'+(MB.puedeMarcas?'':' Solo el administrador crea marcas y cambia logos.')+'</p>';
   h+=MB.marcas.map(function(m){
     return '<div class="card ped '+(MB.puedeMarcas?'pedido':'')+(m.activa===false?' off':'')+'" data-m="'+esc(m.marca)+'" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="av2'+(m.logoDatos?' conlogo':'')+'" aria-hidden="true">'+(m.logoDatos?'<img alt="" src="'+esc(m.logoDatos)+'">':esc(iniciales(m.marca)))+'</div><div class="t"><b>'+esc(m.marca)+'</b><div class="meta"><span>Orden '+m.orden+'</span>'+(m.descripcion?'<span>'+esc(m.descripcion)+'</span>':'')+(m.logoDatos?'<span>con logo</span>':(m.logo&&!/^drive:/.test(m.logo)?'<span>logo '+esc(m.logo)+'</span>':'<span>sin logo</span>'))+'</div></div><div class="acc"><button class="btn s mini" type="button" data-act="'+esc(m.marca)+'" aria-pressed="'+(m.activa===false?'false':'true')+'">'+(m.activa===false?'Desactivada':'Activa')+'</button></div></div>'}).join('');
@@ -2533,20 +2588,24 @@ function alternarMarca(btn){
     m.activa=r.activa;toast(r.message);SON.ok();pintarMarcas();
   }).catch(function(){btn.disabled=false;toast('No pudimos conectar')});
 }
+var MOTIVOS=['Descuento','Producto nuevo','Temporada','Día de la Madre','Amor y Amistad','Navidad','Aniversario'];
+function chipsMotivo(campo){return '<div class="chips mot" data-campo="'+campo+'" role="group" aria-label="Motivos sugeridos">'+MOTIVOS.map(function(m){return '<button type="button" class="chip">'+m+'</button>'}).join('')+'</div>'}
+function activarChipsMotivo(){[].forEach.call(document.querySelectorAll('#ov .chips.mot'),function(c){c.onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=document.getElementById(c.dataset.campo);i.value=b.textContent;i.dispatchEvent(new Event('input',{bubbles:true}))}})}
 function formBanner(orden){
-  var nuevo=orden===undefined,b=nuevo?{orden:0,titulo:'',imagen:'',desde:'',hasta:'',activo:true}:MB.banners.filter(function(x){return x.orden===orden})[0];
+  var nuevo=orden===undefined,b=nuevo?{orden:0,titulo:'',motivo:'',imagen:'',desde:'',hasta:'',activo:true}:MB.banners.filter(function(x){return x.orden===orden})[0];
   if(!b)return;
-  modal('<div class="row"><h2 class="g" style="margin:0">'+(nuevo?'Nuevo banner':'Editar banner')+'</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
-    +'<form class="fld" id="fB"><label>Texto del banner<input id="bTit" value="'+esc(b.titulo)+'" maxlength="80" placeholder="Ej. Black Friday: 10 % en Kerasolis"></label>'
-    +'<label>Imagen (opcional, nombre del archivo)<input id="bImg" value="'+esc(b.imagen)+'" maxlength="60" placeholder="black-friday.jpg"></label>'
+  modal('<div class="row"><h2 class="g" style="margin:0">'+(nuevo?'Nueva oferta':'Editar oferta')+'</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
+    +'<form class="fld" id="fB"><label>¿Qué quieres anunciar?<input id="bTit" value="'+esc(b.titulo)+'" maxlength="80" placeholder="Ej. 10 % en shampoos esta semana"></label>'
+    +'<label>Motivo o temática (opcional)<input id="bMot" value="'+esc(b.motivo)+'" maxlength="30" placeholder="Ej. Descuento"></label>'+chipsMotivo('bMot')
+    +'<label>Imagen (opcional, nombre del archivo)<input id="bImg" value="'+esc(b.imagen)+'" maxlength="60" placeholder="oferta.jpg"></label>'
     +'<div class="two"><label>Desde<input type="date" id="bDes" value="'+esc(b.desde)+'"></label><label>Hasta<input type="date" id="bHas" value="'+esc(b.hasta)+'"></label></div>'
     +'<label>Estado<select id="bAct"><option value="1"'+(b.activo?' selected':'')+'>Activo</option><option value="0"'+(b.activo?'':' selected')+'>Apagado</option></select></label>'
     +'<p class="mut">Dejar una fecha vacía significa «sin límite». El banner se muestra solo dentro de sus fechas.</p><div id="bErr"></div>'
     +'<div class="row"><button class="btn" type="submit">Guardar</button><button class="btn s" type="button" id="no">Cancelar</button></div></form>');
-  $('#cerr').onclick=cerrar;$('#no').onclick=cerrar;
+  $('#cerr').onclick=cerrar;$('#no').onclick=cerrar;activarChipsMotivo();
   $('#fB').onsubmit=function(e){
     e.preventDefault();var s=this.querySelector('button[type=submit]');s.disabled=true;
-    api('guardarBanner',{banner:{orden:b.orden,titulo:$('#bTit').value,imagen:$('#bImg').value.trim(),desde:$('#bDes').value,hasta:$('#bHas').value,activo:$('#bAct').value==='1'},crear:nuevo},nuevaLlave()).then(function(r){
+    api('guardarBanner',{banner:{orden:b.orden,titulo:$('#bTit').value,motivo:$('#bMot').value,imagen:$('#bImg').value.trim(),desde:$('#bDes').value,hasta:$('#bHas').value,activo:$('#bAct').value==='1'},crear:nuevo},nuevaLlave()).then(function(r){
       s.disabled=false;
       if(!r||!r.ok){var m={titulo:'#bTit',imagen:'#bImg',desde:'#bDes',hasta:'#bHas'}[r&&r.campo];if(m)marcar($(m));$('#bErr').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo guardar')+'</div>';return}
       cerrar();toast(r.message);vistaMarcas();
@@ -2621,7 +2680,7 @@ function subirLogoDeMarca(marca,file){
 }
 
 /* ——— Banner con IA: arma el prompt (con el tema, las marcas y las reglas del catálogo) y los logos para adjuntar ——— */
-var IA={tema:'',marcas:null,estilo:'elegante',logos:'ia'};
+var IA={tema:'',motivo:'',marcas:null,estilo:'elegante',logos:'ia'};
 var IA_ESTILOS={
   elegante:'Elegante y premium: fondo negro profundo (#111111) con detalles dorados (#C9A24B), brillos suaves y sensación de lujo cálido.',
   claro:'Claro y fresco: fondo crema (#F6F0E4) con acentos dorados (#C9A24B) y negro (#111111); luminoso, limpio y delicado.',
@@ -2633,6 +2692,7 @@ function promptBanner(o){
   var L=[];
   L.push('Crea la imagen de un BANNER para la portada del catálogo web de una distribuidora de cosméticos llamada «Distrisander Cosméticos» (Colombia).');
   L.push('');
+  L.push('MOTIVO O TEMÁTICA: '+(String(o.motivo||'').trim()||'(sin definir)')+'. La ambientación, los colores de apoyo y los elementos decorativos deben evocar este motivo.');
   L.push('TEMA DEL BANNER: '+tema);
   L.push('');
   L.push('FORMATO');
@@ -2670,7 +2730,8 @@ function bannerIA(){
   modal('<div class="row"><h2 class="g" style="margin:0">Banner con IA</h2><button class="btn s mini" id="cerr">Cerrar</button></div>'
     +'<p class="mut">Copia el prompt, pégalo en tu IA de imágenes (ChatGPT, Gemini…) y adjunta los logos de más abajo. Cuando tengas la imagen, pásasela a Kevin (o guárdala en el Drive «05 Banners y promociones») y aquí crea el banner con el nombre del archivo.</p>'
     +'<div class="ia-campos" id="iaCampos">'
-    +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿De qué es el banner? (promoción, tema o fecha)</span><textarea id="iaTema" rows="2" maxlength="200" placeholder="Ej. Black Friday: 10 % en Kerasolis"></textarea></label>'
+    +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿Cuál es el motivo o temática?</span><input id="iaMot" maxlength="60" placeholder="Ej. Día de la Madre"></label>'+chipsMotivo('iaMot')
+    +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">¿Qué se anuncia? (opcional)</span><textarea id="iaTema" rows="2" maxlength="200" placeholder="Ej. 10 % en shampoos esta semana"></textarea></label>'
     +'<fieldset class="ia-marcas"><legend>Marcas que salen en el banner</legend>'+(MB.marcas.length?MB.marcas.map(function(m,i){return '<label><input type="checkbox" data-iam="'+i+'"'+(IA.marcas.indexOf(m.marca)>=0?' checked':'')+'>'+esc(m.marca)+(m.descripcion?' <span class="mut">· '+esc(m.descripcion)+'</span>':'')+'</label>'}).join(''):'<span class="mut">Todavía no hay marcas.</span>')+'</fieldset>'
     +'<div class="two"><label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Estilo</span><select id="iaEst"><option value="elegante">Elegante: negro y dorado</option><option value="claro">Claro y fresco: crema y dorado</option><option value="festivo">Festivo: destellos y confeti</option></select></label>'
     +'<label class="fld" style="margin:0"><span style="font-size:0.8125rem;color:var(--mut);font-weight:600">Logos</span><select id="iaLog"><option value="ia">La IA coloca los logos adjuntos</option><option value="fondo">Solo el fondo: yo pongo los logos</option></select></label></div></div>'
@@ -2679,10 +2740,10 @@ function bannerIA(){
     +'<p class="mut" style="margin:6px 0 0">Si la IA deforma los logos, elige «Solo el fondo» y pon los logos tú después (Canva, PowerPoint…).</p>'
     +'<h3 style="margin:18px 0 6px">Archivos para adjuntar a la IA</h3><div id="iaAdj"></div>');
   $('#cerr').onclick=cerrar;
-  $('#iaTema').value=IA.tema;$('#iaEst').value=IA.estilo;$('#iaLog').value=IA.logos;
+  $('#iaMot').value=IA.motivo;$('#iaTema').value=IA.tema;activarChipsMotivo();$('#iaEst').value=IA.estilo;$('#iaLog').value=IA.logos;
   function pintar(){
     var ms=sel();
-    $('#iaTxt').value=promptBanner({tema:IA.tema,marcas:ms,estilo:IA.estilo,logos:IA.logos});
+    $('#iaTxt').value=promptBanner({motivo:IA.motivo,tema:IA.tema,marcas:ms,estilo:IA.estilo,logos:IA.logos});
     var h='<div class="adj"><div class="adj-t">Logo de Distrisander</div><div class="adj-f">'
       +[['dorado','Dorado','fondos oscuros'],['blanco','Blanco','fondos oscuros'],['negro','Negro','fondos claros']].map(function(x){return '<a class="btn s mini" download="distrisander-logo-'+x[0]+'.png" href="img/marca/distrisander-logo-'+x[0]+'.png">'+x[1]+' <span class="mut">('+x[2]+')</span></a>'}).join('')+'</div>';
     h+='<div class="adj-t" style="margin-top:6px">Logos de las marcas</div><div class="adj-f">';
@@ -2695,14 +2756,15 @@ function bannerIA(){
   }
   $('#iaCampos').oninput=$('#iaCampos').onchange=function(e){
     var t=e.target;
-    if(t.id==='iaTema')IA.tema=t.value;
+    if(t.id==='iaMot')IA.motivo=t.value;
+    else if(t.id==='iaTema')IA.tema=t.value;
     else if(t.id==='iaEst')IA.estilo=t.value;
     else if(t.id==='iaLog')IA.logos=t.value;
     else if(t.dataset&&t.dataset.iam!==undefined){var nom=MB.marcas[Number(t.dataset.iam)].marca,i=IA.marcas.indexOf(nom);if(t.checked&&i<0)IA.marcas.push(nom);else if(!t.checked&&i>=0)IA.marcas.splice(i,1)}
     pintar();
   };
   $('#iaAdj').onclick=function(e){var b=e.target.closest('[data-sub]');if(b){cerrar();formMarca(b.dataset.sub)}};
-  $('#iaCop').onclick=function(){copiar($('#iaTxt').value)};
+  $('#iaCop').onclick=function(){if(!IA.motivo.trim()){toast('Primero escribe el motivo o temática');marcar($('#iaMot'));return}copiar($('#iaTxt').value)};
   pintar();
 }
 
@@ -2954,7 +3016,8 @@ new MutationObserver(function(){
   document.querySelectorAll('.err:not([role]),.warn:not([role])').forEach(function(el){el.setAttribute('role',el.classList.contains('err')?'alert':'status')});
 }).observe(document.body,{childList:true,subtree:true});
 $('#app').addEventListener('keydown',function(e){var el=e.target.closest&&e.target.closest('.pedido');if(el&&el===e.target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}});
-if(S.token){api('miSesion',{}).then(function(r){if(r&&r.ok){S.rol=r.rol;S.usuario=r.usuario;arrancar()}else vistaLogin()}).catch(function(){vistaLogin('No pudimos conectar. Intenta de nuevo.')})}
+if(S.token&&cerrarPorInactividad()){}
+else if(S.token){marcarUso();api('miSesion',{}).then(function(r){if(r&&r.ok){S.rol=r.rol;S.usuario=r.usuario;arrancar()}else vistaLogin()}).catch(function(){vistaLogin('No pudimos conectar. Intenta de nuevo.')})}
 else{api('estadoInstalacion',{}).then(function(r){if(r&&r.ok&&!r.adminConfigurado)vistaPrimera();else vistaLogin()}).catch(function(){vistaLogin()})}
 })();
 </script>

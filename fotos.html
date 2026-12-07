@@ -96,6 +96,19 @@ function borrar(k){try{localStorage.removeItem(k)}catch(e){}}
 var tAviso;
 function aviso(t){var a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(tAviso);tAviso=setTimeout(function(){a.hidden=true},3500)}
 
+/* Igual que el panel: la sesión se cierra tras 30 minutos sin uso */
+var INACTIVO_MS=30*60000,K_ACT='ds_panel_act',T_USO=0;
+function marcarUso(){try{localStorage.setItem(K_ACT,String(Date.now()))}catch(e){}}
+function sinUso(){var t=0;try{t=Number(localStorage.getItem(K_ACT))||0}catch(e){}return !!t&&Date.now()-t>INACTIVO_MS}
+function cerrarPorInactividad(){
+  if(!S.token||!sinUso())return false;
+  api('cerrarSesion',{}).catch(function(){});S.token='';borrar('ds_fotos');if(S.delPanel)borrar('ds_panel');
+  entrar('Cerramos la sesión porque pasaron 30 minutos sin uso. Entra de nuevo con tu PIN.');return true;
+}
+['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){window.addEventListener(ev,function(){if(!S.token||Date.now()-T_USO<5000)return;if(cerrarPorInactividad())return;T_USO=Date.now();marcarUso()},{passive:true,capture:true})});
+setInterval(cerrarPorInactividad,30000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')cerrarPorInactividad()});
+
 function entrar(msg){
   cerrarHoja();$('#arriba').innerHTML='';
   $('#app').innerHTML='<h1>Fotos de productos</h1><p class="mut">Entra con tu PIN para tomar y subir las fotos.</p><form class="card" id="f">'+(msg?'<div class="err">'+esc(msg)+'</div>':'')
@@ -107,7 +120,7 @@ function entrar(msg){
     b.disabled=true;b.textContent='Entrando…';
     api('verificarPin',{usuario:$('#u').value,pin:pin}).then(function(r){
       if(!r||!r.ok){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo entrar.')+'</div>';return}
-      S.token=r.token;S.rol=r.rol;S.delPanel=false;try{localStorage.setItem('ds_fotos',JSON.stringify({token:r.token,rol:r.rol}))}catch(e){}
+      S.token=r.token;S.rol=r.rol;S.delPanel=false;marcarUso();try{localStorage.setItem('ds_fotos',JSON.stringify({token:r.token,rol:r.rol}))}catch(e){}
       cargar();
     }).catch(function(){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">No pudimos conectar. Revisa tu internet.</div>'});
   };
@@ -221,6 +234,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ov').h
 /* Entrar: la sesión de las fotos o, para Juan Carlos y Kevin, la que ya tienen abierta en el panel */
 (function(){
   var f=leer('ds_fotos'),p=leer('ds_panel');
+  if(sinUso()){var viejo=(f&&f.token)||(p&&p.token);if(viejo){S.token=viejo;S.delPanel=!(f&&f.token);cerrarPorInactividad();return}}
+  marcarUso();
   if(f&&f.token){S.token=f.token;S.rol=f.rol;cargar()}
   else if(p&&p.token&&(p.rol==='gerente'||p.rol==='administrador')){S.token=p.token;S.rol=p.rol;S.delPanel=true;cargar()}
   else entrar();
