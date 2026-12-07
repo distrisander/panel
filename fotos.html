@@ -34,8 +34,14 @@ input,select{display:block;width:100%;margin-top:6px;min-height:48px;border:1.5p
 .err{background:#fdeceb;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .barra{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
 .barra i{display:block;height:100%;background:var(--gold);border-radius:99px}
-details{margin-bottom:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-details ul{margin:0 0 4px;padding-left:20px}details li{margin-bottom:4px;font-size:15px}
+.tips{background:var(--gold-l);border:2px solid var(--gold);border-radius:18px;padding:14px 16px;margin:0 0 16px}
+.tips h2{font:600 20px/1.25 'Playfair Display',serif;margin:0 0 10px}
+.tips ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.tips li{counter-increment:t;display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(107,77,14,.2);font-size:15px}
+.tips li:first-child{border-top:0}
+.tips li::before{content:counter(t);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#f1d78e;font-weight:700;font-size:14px;display:grid;place-items:center}
+.tips b{display:block;font-size:16px}
+.revisa{background:var(--gold-l);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
 .chips button{flex:none;min-height:44px;border-radius:99px;border:1.5px solid var(--line2);background:#fff;padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap}
 .chips button.on{background:var(--ink);border-color:var(--ink);color:#f1d78e}
@@ -55,7 +61,7 @@ details ul{margin:0 0 4px;padding-left:20px}details li{margin-bottom:4px;font-si
 .hoja{width:100%;max-width:480px;max-height:100dvh;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 @media(min-width:560px){.ov{align-items:center}.hoja{border-radius:24px;max-height:94dvh}}
 .hoja h2{font:600 20px/1.25 'Playfair Display',serif;margin:0 0 2px}
-.prev{display:block;width:100%;aspect-ratio:1/1;max-height:52dvh;object-fit:contain;margin:10px auto;border-radius:18px;background:#fff}
+.prev{display:block;width:100%;aspect-ratio:1/1;max-height:44dvh;object-fit:contain;margin:10px auto;border-radius:18px;background:#fff}
 .hoja .btn{margin-top:8px}
 .aviso{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 20px;font-size:14px;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -130,7 +136,11 @@ function pintar(){
   var marcas=S.productos.map(function(p){return p.marca}).filter(function(m,i,a){return a.indexOf(m)===i});
   $('#app').innerHTML='<h1>Fotos de productos</h1><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+hechas+'" aria-label="Productos con foto"><i style="width:'+(total?Math.round(hechas*100/total):0)+'%"></i></div>'
     +'<p class="mut" id="cuenta"><b>'+hechas+'</b> de '+total+' productos con foto</p>'
-    +'<details class="card"><summary>Cómo tomar una buena foto</summary><ul><li>Fondo blanco o claro y liso (una cartulina sirve).</li><li>Luz de día, sin flash.</li><li>Un solo producto, de frente y en el centro: la foto se recorta en cuadrado.</li><li>Que se lean el nombre y el tono.</li></ul></details>'
+    +'<section class="tips" aria-labelledby="tipsT"><h2 id="tipsT">Antes de tomar la foto</h2><ol>'
+      +'<li><span><b>Fondo blanco o claro</b>Liso, sin cosas detrás. Una cartulina sirve.</span></li>'
+      +'<li><span><b>Luz de día, sin flash</b>Cerca de una ventana queda muy bien.</span></li>'
+      +'<li><span><b>Un solo producto, en el centro</b>De frente y completo: la foto se recorta en cuadrado.</span></li>'
+      +'<li><span><b>Que se lean el nombre y el tono</b>Revisa que no quede borrosa.</span></li></ol></section>'
     +'<div class="chips" role="group" aria-label="Qué ver"><button type="button" data-ver="faltan" class="'+(S.ver==='faltan'?'on':'')+'" aria-pressed="'+(S.ver==='faltan')+'">Faltan ('+(total-hechas)+')</button><button type="button" data-ver="hechas" class="'+(S.ver==='hechas'?'on':'')+'" aria-pressed="'+(S.ver==='hechas')+'">Con foto ('+hechas+')</button></div>'
     +'<label>Marca<select id="marca"><option value="">Todas</option>'+marcas.map(function(m){return '<option'+(S.marca===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></label>'
     +'<label>Buscar<input id="q" type="search" value="'+esc(S.q)+'" placeholder="Nombre, tono o código" autocomplete="off" enterkeyhint="search"></label>'
@@ -187,7 +197,7 @@ function elegida(){
 $('#camara').onchange=elegida;$('#galeria').onchange=elegida;
 function revisar(origen){
   var p=S.actual;
-  $('#hoja').innerHTML='<h2>'+esc(p.nombre)+(p.tono?' · '+esc(tono(p.tono)):'')+'</h2><div class="mut">'+esc(p.marca)+' · '+esc(p.codigo)+'</div><img class="prev" alt="Vista previa de la foto" src="'+esc(S.foto)+'">'
+  $('#hoja').innerHTML='<h2>'+esc(p.nombre)+(p.tono?' · '+esc(tono(p.tono)):'')+'</h2><div class="mut">'+esc(p.marca)+' · '+esc(p.codigo)+'</div><img class="prev" alt="Vista previa de la foto" src="'+esc(S.foto)+'"><div class="revisa">Revisa: fondo claro, producto completo y en el centro, nombre y tono legibles.</div>'
     +'<div id="he" role="alert"></div><button type="button" class="btn" id="subir">Usar esta foto</button><button type="button" class="btn s" id="otraF">Repetir</button><button type="button" class="btn s" id="no">Cancelar</button>';
   $('#ov').hidden=false;document.body.style.overflow='hidden';
   $('#no').onclick=cerrarHoja;
