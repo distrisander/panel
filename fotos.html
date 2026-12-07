@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<title>Fotos de productos · Distrisander</title>
+<link rel="icon" href="icons/favicon-64.png">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/playfair-latin.woff2) format('woff2')}
+:root{--ink:#111;--gold:#C9A24B;--gold-d:#6b4d0e;--gold-l:#f4e9c9;--bg:#f6f3ec;--card:#fff;--line:#e8e1d2;--line2:#d6ccb5;--mut:#6b6558;--bad:#a3261c;--ok:#1f6b3a}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Inter',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--gold-d);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--ink);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{height:38px;width:auto}
+header button,header a{background:none;border:1px solid #4a4436;color:var(--gold);border-radius:99px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+h1{font:600 26px/1.2 'Playfair Display',serif;margin:4px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:6px;min-height:48px;border:1.5px solid var(--line2);border-radius:12px;padding:0 14px;background:#fff;font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:#f1d78e;font-weight:600;padding:0 18px}
+.btn.s{background:transparent;color:var(--ink);border-color:var(--line2)}
+.err{background:#fdeceb;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.barra{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.barra i{display:block;height:100%;background:var(--gold);border-radius:99px}
+details{margin-bottom:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details ul{margin:0 0 4px;padding-left:20px}details li{margin-bottom:4px;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chips button{flex:none;min-height:44px;border-radius:99px;border:1.5px solid var(--line2);background:#fff;padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#f1d78e}
+.p{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.mini{flex:none;width:64px;height:64px;border-radius:12px;background:var(--gold-l);display:grid;place-items:center;overflow:hidden;position:relative}
+.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mini svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mini svg{color:var(--gold-d)}
+.tx{flex:1;min-width:0}.tx b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.tx small{display:block;color:var(--mut);font-size:13px}
+.tx .est{color:var(--ok);font-weight:600}
+.acc{flex:none;display:flex;flex-direction:column;gap:6px}
+.acc button{min-height:44px;min-width:96px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:#f1d78e;font-weight:600;font-size:14px;padding:0 12px}
+.acc button.s{background:transparent;color:var(--ink);border-color:var(--line2)}
+.vacio{text-align:center;padding:36px 12px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(17,17,17,.7);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.hoja{width:100%;max-width:480px;max-height:100dvh;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:560px){.ov{align-items:center}.hoja{border-radius:24px;max-height:94dvh}}
+.hoja h2{font:600 20px/1.25 'Playfair Display',serif;margin:0 0 2px}
+.prev{display:block;width:100%;aspect-ratio:1/1;max-height:52dvh;object-fit:contain;margin:10px auto;border-radius:18px;background:#fff}
+.hoja .btn{margin-top:8px}
+.aviso{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 20px;font-size:14px;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header><img src="img/marca/logo-dorado.svg" alt="Distrisander Cosméticos"><span id="arriba"></span></header>
+<main id="app"><p class="mut" role="status">Cargando…</p></main>
+<div id="ov" class="ov" hidden><div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-label="Revisar la foto"></div></div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+<input type="file" id="camara" accept="image/*" capture="environment" hidden>
+<input type="file" id="galeria" accept="image/*" hidden>
+<script>
+var API='https://script.google.com/macros/s/AKfycbwo0_mg4rXAew1Sb1abzeFUD99gw8X65bDqizjIxaVYty60FjzlbSHhQMpOHHJXr2XW0w/exec';
+var CAT_IMG='../catalogo/img/productos/';
+var $=function(q){return document.querySelector(q)};
+var S={token:'',rol:'',delPanel:false,productos:[],subidas:{},reales:{},previas:{},ver:'faltan',marca:'',q:'',actual:null,foto:'',llave:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sinT(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function tono(t){t=String(t||'').trim();return /^\d+$/.test(t)?'Tono '+t:t}
+/* Mismo orden de marcas que en todo el sistema: Pantera Celeste, Kerasolis y después las demás */
+function rango(m){var k=sinT(m).trim();return k==='pantera celeste'?0:k==='kerasolis'?1:2}
+function cmpMarca(a,b){return rango(a)-rango(b)||String(a).localeCompare(String(b),'es')}
+function nuevaLlave(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function api(action,data,idem){
+  var ctrl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctrl)ctrl.abort()},60000);
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',cache:'no-store',signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({action:action,data:data||{},idem:idem||undefined,token:S.token})})
+    .then(function(r){return r.text()}).then(function(x){clearTimeout(t);var j=JSON.parse(x);if(j&&j.pinRequerido&&S.token){S.token='';borrar('ds_fotos');entrar('Tu sesión venció. Entra de nuevo con tu PIN.');throw new Error('sesion')}return j},function(e){clearTimeout(t);throw e});
+}
+function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function borrar(k){try{localStorage.removeItem(k)}catch(e){}}
+var tAviso;
+function aviso(t){var a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(tAviso);tAviso=setTimeout(function(){a.hidden=true},3500)}
+
+function entrar(msg){
+  cerrarHoja();$('#arriba').innerHTML='';
+  $('#app').innerHTML='<h1>Fotos de productos</h1><p class="mut">Entra con tu PIN para tomar y subir las fotos.</p><form class="card" id="f">'+(msg?'<div class="err">'+esc(msg)+'</div>':'')
+    +'<label>Quién eres<select id="u"><option value="fotos">Encargado de las fotos</option><option value="juancarlos">Juan Carlos</option><option value="kevin">Kevin</option></select></label>'
+    +'<label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 a 6 números"></label><div id="e" role="alert"></div><button class="btn" id="go" type="submit">Entrar</button></form>';
+  $('#f').onsubmit=function(ev){
+    ev.preventDefault();var pin=$('#pin').value.trim(),b=$('#go');
+    if(!/^\d{4,6}$/.test(pin)){$('#e').innerHTML='<div class="err">El PIN son de 4 a 6 números.</div>';$('#pin').focus();return}
+    b.disabled=true;b.textContent='Entrando…';
+    api('verificarPin',{usuario:$('#u').value,pin:pin}).then(function(r){
+      if(!r||!r.ok){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">'+esc((r&&r.message)||'No se pudo entrar.')+'</div>';return}
+      S.token=r.token;S.rol=r.rol;S.delPanel=false;try{localStorage.setItem('ds_fotos',JSON.stringify({token:r.token,rol:r.rol}))}catch(e){}
+      cargar();
+    }).catch(function(){b.disabled=false;b.textContent='Entrar';$('#e').innerHTML='<div class="err">No pudimos conectar. Revisa tu internet.</div>'});
+  };
+}
+function salir(){api('cerrarSesion',{}).catch(function(){});S.token='';borrar('ds_fotos');entrar()}
+
+function cargar(){
+  $('#arriba').innerHTML=S.delPanel?'<a href="index.html">Volver al panel</a>':'<button type="button" id="salir">Salir</button>';
+  if($('#salir'))$('#salir').onclick=salir;
+  $('#app').innerHTML='<p class="mut" role="status">Cargando los productos…</p>';
+  var reales=fetch(CAT_IMG+'reales.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []});
+  Promise.all([api('listarFotos',{}),reales]).then(function(x){
+    var r=x[0];
+    if(!r||!r.ok){var m=(r&&r.message)||'No se pudo leer la lista.';if(/Acción no reconocida/.test(m))m='El servidor todavía no tiene esta función (avisa a Kevin).';return fallo(m)}
+    S.productos=r.productos.sort(function(a,b){return cmpMarca(a.marca,b.marca)||a.nombre.localeCompare(b.nombre,'es')||a.tono.localeCompare(b.tono,'es',{numeric:true})});
+    S.subidas={};r.subidas.forEach(function(c){S.subidas[c]=1});
+    S.reales={};x[1].forEach(function(c){S.reales[c]=1});
+    pintar();
+  }).catch(function(e){if(e.message!=='sesion')fallo('No pudimos conectar. Revisa tu internet.')});
+}
+function fallo(m){$('#app').innerHTML='<div class="err" role="alert">'+esc(m)+'</div><button type="button" class="btn" id="otra">Intentar de nuevo</button>';$('#otra').onclick=cargar}
+
+function lista(p){return !!(S.subidas[p.codigo]||S.reales[p.codigo])}
+function pintar(){
+  var total=S.productos.length,hechas=S.productos.filter(lista).length;
+  var marcas=S.productos.map(function(p){return p.marca}).filter(function(m,i,a){return a.indexOf(m)===i});
+  $('#app').innerHTML='<h1>Fotos de productos</h1><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+hechas+'" aria-label="Productos con foto"><i style="width:'+(total?Math.round(hechas*100/total):0)+'%"></i></div>'
+    +'<p class="mut" id="cuenta"><b>'+hechas+'</b> de '+total+' productos con foto</p>'
+    +'<details class="card"><summary>Cómo tomar una buena foto</summary><ul><li>Fondo blanco o claro y liso (una cartulina sirve).</li><li>Luz de día, sin flash.</li><li>Un solo producto, de frente y en el centro: la foto se recorta en cuadrado.</li><li>Que se lean el nombre y el tono.</li></ul></details>'
+    +'<div class="chips" role="group" aria-label="Qué ver"><button type="button" data-ver="faltan" class="'+(S.ver==='faltan'?'on':'')+'" aria-pressed="'+(S.ver==='faltan')+'">Faltan ('+(total-hechas)+')</button><button type="button" data-ver="hechas" class="'+(S.ver==='hechas'?'on':'')+'" aria-pressed="'+(S.ver==='hechas')+'">Con foto ('+hechas+')</button></div>'
+    +'<label>Marca<select id="marca"><option value="">Todas</option>'+marcas.map(function(m){return '<option'+(S.marca===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></label>'
+    +'<label>Buscar<input id="q" type="search" value="'+esc(S.q)+'" placeholder="Nombre, tono o código" autocomplete="off" enterkeyhint="search"></label>'
+    +'<div id="filas"></div>';
+  $('#marca').onchange=function(){S.marca=this.value;filas()};
+  $('#q').oninput=function(){S.q=this.value;filas()};
+  filas();
+}
+var CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function filas(){
+  var q=sinT(S.q).split(/\s+/).filter(Boolean);
+  var ps=S.productos.filter(function(p){
+    if(lista(p)!==(S.ver==='hechas'))return false;
+    if(S.marca&&p.marca!==S.marca)return false;
+    var t=sinT(p.nombre+' '+tono(p.tono)+' '+p.codigo+' '+p.marca);return q.every(function(w){return t.indexOf(w)>-1});
+  });
+  $('#filas').innerHTML=ps.length?ps.map(function(p){
+    var hecha=lista(p),src=S.previas[p.codigo]||(S.reales[p.codigo]&&!S.subidas[p.codigo]?CAT_IMG+encodeURIComponent(p.codigo)+'.jpg':'');
+    return '<article class="p" data-c="'+esc(p.codigo)+'"><div class="mini">'+CAM+(src?'<img loading="lazy" alt="" src="'+esc(src)+'">':'')+'</div>'
+      +'<div class="tx"><b>'+esc(p.nombre)+(p.tono?' · '+esc(tono(p.tono)):'')+'</b><small>'+esc(p.marca)+' · '+esc(p.codigo)+'</small>'+(hecha?'<small class="est">'+(S.subidas[p.codigo]?'Foto subida':'Ya está en el catálogo')+'</small>':'')+'</div>'
+      +'<div class="acc"><button type="button" data-foto="camara"'+(hecha?' class="s"':'')+'>'+(hecha?'Cambiar':'Tomar foto')+'</button><button type="button" data-foto="galeria" class="s">Galería</button></div></article>'}).join('')
+    :'<div class="vacio">'+(S.ver==='faltan'&&!S.q&&!S.marca?'Todos los productos ya tienen foto.':'No hay productos con esa búsqueda.')+'</div>';
+}
+$('#app').addEventListener('click',function(e){
+  var v=e.target.closest('[data-ver]');if(v){S.ver=v.dataset.ver;pintar();return}
+  var b=e.target.closest('[data-foto]');if(!b)return;
+  var c=b.closest('[data-c]').dataset.c;S.actual=S.productos.filter(function(p){return p.codigo===c})[0];
+  var i=$('#'+b.dataset.foto);i.value='';i.click();
+});
+
+/* La foto se recorta en cuadrado (así se ve en el catálogo) y se reduce antes de subirla */
+function preparar(file){
+  return new Promise(function(ok,no){
+    if(!/^image\//.test(file.type))return no(new Error('Ese archivo no es una foto.'));
+    var fr=new FileReader();
+    fr.onerror=function(){no(new Error('No se pudo leer la foto.'))};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){no(new Error('No se pudo abrir la foto. Si es HEIC, tómala con el botón «Tomar foto».'))};
+      im.onload=function(){
+        var lado=Math.min(im.naturalWidth,im.naturalHeight),max=Math.min(1200,lado),cv=document.createElement('canvas');
+        cv.width=cv.height=max;
+        var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,max,max);
+        g.drawImage(im,(im.naturalWidth-lado)/2,(im.naturalHeight-lado)/2,lado,lado,0,0,max,max);
+        var d=cv.toDataURL('image/jpeg',.85);if(d.length>900000)d=cv.toDataURL('image/jpeg',.7);
+        ok(d)};
+      im.src=fr.result};
+    fr.readAsDataURL(file)})
+}
+function elegida(){
+  var f=this.files&&this.files[0],origen=this.id;if(!f||!S.actual)return;
+  preparar(f).then(function(d){S.foto=d;S.llave=nuevaLlave();revisar(origen)}).catch(function(e){aviso(e.message)});
+}
+$('#camara').onchange=elegida;$('#galeria').onchange=elegida;
+function revisar(origen){
+  var p=S.actual;
+  $('#hoja').innerHTML='<h2>'+esc(p.nombre)+(p.tono?' · '+esc(tono(p.tono)):'')+'</h2><div class="mut">'+esc(p.marca)+' · '+esc(p.codigo)+'</div><img class="prev" alt="Vista previa de la foto" src="'+esc(S.foto)+'">'
+    +'<div id="he" role="alert"></div><button type="button" class="btn" id="subir">Usar esta foto</button><button type="button" class="btn s" id="otraF">Repetir</button><button type="button" class="btn s" id="no">Cancelar</button>';
+  $('#ov').hidden=false;document.body.style.overflow='hidden';
+  $('#no').onclick=cerrarHoja;
+  $('#otraF').onclick=function(){var i=$('#'+origen);i.value='';i.click()};
+  $('#subir').onclick=subir;
+  $('#subir').focus({preventScroll:true});
+}
+function cerrarHoja(){$('#ov').hidden=true;document.body.style.overflow=''}
+function subir(){
+  var b=$('#subir'),p=S.actual,foto=S.foto;b.disabled=true;b.textContent='Subiendo…';$('#otraF').disabled=$('#no').disabled=true;$('#he').innerHTML='';
+  var otra=function(m){b.disabled=false;b.textContent='Intentar de nuevo';$('#otraF').disabled=$('#no').disabled=false;$('#he').innerHTML='<div class="err">'+esc(m)+'</div>'};
+  api('subirFoto',{codigo:p.codigo,imagen:foto},S.llave).then(function(r){
+    if(r&&r.enCurso)return otra('Todavía se está guardando. Espera unos segundos e intenta de nuevo.');
+    if(!r||!r.ok)return otra((r&&r.message)||'No se pudo subir la foto.');
+    S.subidas[p.codigo]=1;S.previas[p.codigo]=foto;cerrarHoja();
+    var y=window.scrollY;pintar();window.scrollTo(0,y);aviso('Foto guardada');
+  }).catch(function(e){if(e.message!=='sesion')otra('No pudimos conectar. Revisa tu internet; la foto no se ha perdido.')});
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ov').hidden&&!($('#no')&&$('#no').disabled))cerrarHoja()});
+
+/* Entrar: la sesión de las fotos o, para Juan Carlos y Kevin, la que ya tienen abierta en el panel */
+(function(){
+  var f=leer('ds_fotos'),p=leer('ds_panel');
+  if(f&&f.token){S.token=f.token;S.rol=f.rol;cargar()}
+  else if(p&&p.token&&(p.rol==='gerente'||p.rol==='administrador')){S.token=p.token;S.rol=p.rol;S.delPanel=true;cargar()}
+  else entrar();
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
