@@ -1250,7 +1250,7 @@ function enlacesSencillo(){
       var es=por[v],detal=v==='detal';
       return '<article class="s-card s-enl'+(detal?' detalc':'')+'"><div class="s-fila">'+burbuja(v,detal?'Catálogo para el público':nombreVend(v))+(detal?' <span class="pill w">Detal</span>':'')+'</div>'
         +es.map(function(e){
-          return '<div class="s-env"><small>'+(es.length>1?'<b>'+esc(nl(e.lista))+'</b> · '+esc(infoZona(e.lista)):(detal?'Para quien compra al detal':esc(infoZona(e.lista))))+'</small>'
+          return '<div class="s-env"><small>'+(es.length>1?'<b>'+esc(nl(e.lista))+'</b> · '+esc(infoZona(e.lista,e.vendedor)):(detal?'Para quien compra al detal':esc(infoZona(e.lista,e.vendedor))))+'</small>'
             +'<div class="s-tres"><button type="button" class="s-btn fuerte" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-share')+'<span>Enviar</span></button>'
             +'<button type="button" class="s-btn" data-a="cop" data-k="'+esc(e.clave)+'" aria-label="Copiar enlace">'+iconoSvg('i-copy')+'<span>Copiar</span></button>'
             +'<a class="s-btn" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'" aria-label="Vista previa del catálogo">'+iconoSvg('i-ext')+'<span>Ver</span></a></div></div>'}).join('')+'</article>'}).join('')+'</div>'
@@ -1575,11 +1575,14 @@ function detallePedido(id,extra){
 /* ——— Enlaces ——— */
 function urlEnlace(k){return BASE_CAT+k}
 function urlCliente(k){return BASE_CAT+k+'&c=1'}     // «vista de cliente»: así lo ve quien recibe el enlace, aunque este celular tenga sesión de asesor
-function infoZona(l){
+/* Debajo de cada enlace: qué precio usa y dónde vende esa persona (sus zonas; en una lista por zona, las ciudades de la lista) */
+function infoZona(l,v){
   var z=ZONAS[l]||{},cs=(z.ciudades||[]),pu=(z.pueblos||[]),t=[];l=String(l);
   if(l==='5')return 'Precio al detal · vale para todas las ciudades';
   t.push(l==='1'?'Precio estándar de distribuidor':'Lista de precios por zona');
-  var lug=cs.concat(pu);t.push(lug.length?lug.slice(0,5).join(', ')+(lug.length>5?' y '+(lug.length-5)+' más':''):'sin ciudades definidas');
+  var lug=cs.concat(pu),ven=(S.vendedores||[]).filter(function(x){return x.id===v})[0],suyas=String((ven&&ven.zona)||'').split(/[,;\n]+/).map(function(x){return x.trim()}).filter(Boolean);
+  if(suyas.length&&(l==='1'||!lug.length))lug=suyas;
+  t.push(lug.length?lug.slice(0,5).join(', ')+(lug.length>5?' y '+(lug.length-5)+' más':''):'sin zonas definidas');
   return t.join(' · ');
 }
 function compartirEnlace(k){
@@ -1598,7 +1601,7 @@ function vistaEnlaces(){
       var det=v==='detal';
       h+='<div class="card'+(det?' detalc':'')+'"><div class="cab"><div class="av2" aria-hidden="true">'+(det?iconoSvg('i-enlaces'):esc(iniciales(por[v][0].nombre)))+'</div><div><b>'+esc(det?'Catálogo Detal':por[v][0].nombre)+'</b>'+(det?' <span class="pill w">Público</span>':'')+'<div class="mut">'+por[v].length+(por[v].length===1?' enlace':' enlaces')+' · '+act+(act===1?' activo':' activos')+'</div></div></div>'+por[v].map(function(e){
         return '<div class="enl'+(e.activo?'':' off')+'"><div class="row"><span class="g"><b>'+esc(nl(e.lista))+'</b></span><span class="pill '+(e.activo?'o':'m')+'">'+(e.activo?'activo':'desactivado')+'</span></div>'
-          +'<div class="mut" style="margin:2px 0 0">'+esc(infoZona(e.lista))+'</div><div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
+          +'<div class="mut" style="margin:2px 0 0">'+esc(infoZona(e.lista,e.vendedor))+'</div><div class="url">'+esc(urlEnlace(e.clave))+'</div><div class="acc">'
           +'<button class="btn mini" type="button" data-a="cop" data-k="'+esc(e.clave)+'">'+iconoSvg('i-copy')+'Copiar</button><button class="btn s mini" type="button" data-a="sh" data-k="'+esc(e.clave)+'">'+iconoSvg('i-ext')+'Compartir</button><a class="btn s mini" target="_blank" rel="noopener" href="'+esc(urlCliente(e.clave))+'">'+iconoSvg('i-ext')+'Abrir</a>'
           +'<button class="btn s mini" type="button" data-a="tog" data-v="'+esc(e.vendedor)+'" data-l="'+esc(e.lista)+'" data-on="'+(e.activo?1:0)+'">'+iconoSvg('i-power')+(e.activo?'Desactivar':'Activar')+'</button>'
           +'<button class="btn s mini" type="button" data-a="reg" data-v="'+esc(e.vendedor)+'" data-l="'+esc(e.lista)+'">'+iconoSvg('i-refresh')+'Regenerar</button></div></div>'}).join('')+'</div>';
